@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mình Kể Nớ Nghe – Tri thức địa phương Huế</title>
+  <meta name="description" content="Booklet số về địa lý, lịch sử, văn hóa và kinh tế Huế cho học sinh THPT.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600;1,700&family=Dancing+Script:wght@600;700&family=Playpen+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css?v=54">
+  <link rel="stylesheet" href="css/flipbook.css?v=54">
+</head>
+<body>
+
+  <!-- ===== Thanh menu ===== -->
+  <header class="thanh-tren">
+    <div class="khung">
+      <a href="index.html" class="logo"><img class="logo-dau" src="assets/images/logo.jpg" alt="" width="44" height="44"> Mình Kể Nớ Nghe</a>
+      <nav class="menu" id="menu">
+        <a href="index.html" class="dang-o">Trang chủ</a>
+        <a href="gioi-thieu.html">Đề tài</a>
+        <a href="nhat-ky.html">Nhật ký</a>
+        <a href="ban-do.html">Bản đồ số</a>
+        <a href="bai-tap.html">Bài tập</a>
+      </nav>
+      <a href="#ke-sach" class="nut nut-chinh nut-booklet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2z"/><path d="M12 6.5v13"/></svg>Đọc booklet</a>
+      <button class="nut-menu" id="nut-menu" aria-label="Mở menu"><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== Phần đầu trang chủ: banner bên trái, bài fanpage bên phải ===== -->
+    <section class="dau-trang-chu">
+      <div class="khung dtc-luoi">
+        <div class="dtc-trai">
+          <!-- Ảnh banner thiết kế trên Canva. Muốn đổi: thay file assets/images/banner.jpg (máy tính) và banner-1000.jpg (điện thoại). -->
+          <img class="dtc-banner-nen" src="assets/images/banner-1000.jpg" alt="" aria-hidden="true">
+          <img class="dtc-banner" src="assets/images/banner.jpg"
+               srcset="assets/images/banner-1000.jpg 1000w, assets/images/banner.jpg 1600w"
+               sizes="(max-width: 860px) 100vw, 600px"
+               width="1600" height="900"
+               alt="Mình Kể Nớ Nghe – Dự án nghiên cứu khoa học xã hội hành vi, Trường THPT Nguyễn Trường Tộ, Huế. Đến với tớ, để thở nhịp cố đô.">
+        </div>
+
+        <!-- Bài đăng từ fanpage (vẽ từ data/hoat-dong.js).
+             Thêm bài mới: mở data/hoat-dong.js, chép một khối { ... } xuống cuối danh sách rồi sửa. -->
+        <aside class="hd-bang" id="hoat-dong" aria-labelledby="hd-tieu-de">
+          <div class="hd-bang-dau">
+            <img class="hd-dai-dien" src="assets/images/logo.jpg" alt="" width="48" height="48">
+            <div class="hd-bang-ten">
+              <h2 id="hd-tieu-de">Fanpage Mình Kể Nớ Nghe - THPT Nguyễn Trường Tộ</h2>
+              <p class="hd-cap-nhat" data-hd-cap-nhat></p>
+            </div>
+            <a class="hd-theo-doi" href="#" data-fanpage>Theo dõi ↗</a>
+          </div>
+          <!-- Thanh trượt tự chạy 3 giây/bài (js/hoat-dong.js). Rê chuột vào thì dừng. -->
+          <div class="hd-tien-do" aria-hidden="true"><span></span></div>
+          <div class="hd-khung-cuon">
+            <div class="hd-cuon" data-hoat-dong></div>
+          </div>
+          <div class="hd-bang-chan">
+            <button class="hd-mui" type="button" data-hd-lui aria-label="Bài trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <div class="hd-cham" data-hd-cham></div>
+            <button class="hd-mui" type="button" data-hd-toi aria-label="Bài sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== Lời mở đầu, bản thu nhỏ. Thư đầy đủ nằm ở trang Đề tài (gioi-thieu.html) ===== -->
+    <section class="thu-ngo">
+      <div class="khung">
+        <a class="the-thu" href="gioi-thieu.html#loi-mo-dau">
+          <span class="the-thu-tem"><img src="assets/images/logo-lon.jpg" alt="" width="80" height="80" loading="lazy"></span>
+          <span class="the-thu-chu">
+            <span class="the-thu-ten">Lời mở đầu</span>
+            <span class="the-thu-cau">“Có bao giờ bạn tự hỏi, giữa một Huế đã quá đỗi thân quen, còn bao nhiêu câu chuyện vẫn đang chờ được kể?”</span>
+          </span>
+          <span class="nut nut-vien the-thu-nut">Đọc lời mở đầu →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== Kệ sách số: phần chính của web ===== -->
+    <section class="san-sach" id="ke-sach">
+      <div class="khung">
+        <div class="dau-phan dau-giua">
+          <span class="nho">Booklet điện tử</span>
+          <h2>Mở booklet, lật từng trang sách <span class="giu-dong">khơi nguồn tri thức cố đô</span></h2>
+          <p>Hai cuốn booklet soạn theo chương trình giáo dục địa phương Huế. Bấm vào bìa là lật đọc liền, trên điện thoại cũng được.</p>
+        </div>
+
+        <!-- Bấm thẻ: mở sách lật trang ngay tại trang chủ (js/flipbook.js). Không có JS thì mở booklet.html -->
+        <div class="ke-sach">
+          <a class="the-sach" href="booklet.html?sach=vhls" data-mo-sach="vhls">
+            <div class="bia-3d">
+              <div class="bia"><img src="assets/booklet/vhls/bia.jpg" alt="Bìa Cuốn 1: Văn hóa – Lịch sử" width="450" height="639"></div>
+            </div>
+            <div class="thong-tin-sach">
+              <span class="so-cuon-nhan">Cuốn 1</span>
+              <h3>Văn hóa – Lịch sử</h3>
+              <p>Phải chăng xứ Huế trong bạn có lẽ chỉ toàn là một nét đẹp trầm mặc, cổ kính? Nhưng chắc chắn khi lật mở từng trang sách, bạn sẽ bắt gặp một Huế rất khác qua những lát cắt văn hóa và các câu chuyện mà đôi khi chúng ta vô tình bỏ qua. Không còn những dòng chữ khô khan, chúng mình lồng ghép nhiều góc nhìn thú vị để bạn tự khám phá xem tiền nhân đất Huế đã sống, nghĩ và tạo nên những dấu ấn bất ngờ như thế nào.</p>
+              <span class="nut nut-chinh mo-sach">Đọc ngay →</span>
+            </div>
+          </a>
+
+          <a class="the-sach" href="booklet.html?sach=dlkt" data-mo-sach="dlkt">
+            <div class="bia-3d">
+              <div class="bia"><img src="assets/booklet/dlkt/bia.jpg" alt="Bìa Cuốn 2: Địa lý – Kinh tế" width="450" height="639"></div>
+            </div>
+            <div class="thong-tin-sach">
+              <span class="so-cuon-nhan">Cuốn 2</span>
+              <h3>Địa lý – Kinh tế</h3>
+              <p>Ẩn sau lớp vỏ ngoài nhẹ nhàng, chậm rãi, Huế dường như đang âm thầm chuyển mình bằng một nguồn nội lực rất riêng. Cuốn sổ nhỏ sẽ dẫn bạn đi từ những ưu ái của thiên nhiên đến bức tranh phát triển đầy sức sống của Thành phố Huế hôm nay. Thay vì những con số khô cứng, chúng mình kể lại mọi thứ thật gần gũi để bạn tự mình giải mã những tiềm năng ẩn giấu của mảnh đất Cố đô, và đôi khi là nhận ra chính năng lực của bản thân.</p>
+              <span class="nut nut-chinh mo-sach">Đọc ngay →</span>
+            </div>
+          </a>
+        </div>
+
+        <p class="meo-qr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+          <span>Đang cầm booklet bản in? Quét mã QR ở mỗi bài, web mở đúng trang bài đó.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== Nhật ký trải nghiệm (bài vẽ từ data/nhat-ky.js) ===== -->
+    <section class="phan nk-trang-chu" id="nhat-ky">
+      <div class="khung">
+        <div class="vach-ngan" aria-hidden="true"><span></span></div>
+        <div class="dau-phan nk-dau">
+          <span class="nho">Nhật ký trải nghiệm</span>
+          <h2>Tới lượt nớ kể mình nghe</h2>
+          <p>Cùng chia sẻ từng dòng nhật ký và những hình ảnh thực địa tại địa danh mà bạn đã đến, để cái đẹp, cái hồn của cố đô hiện lên qua góc nhìn người con xứ Huế.</p>
+          <div class="hang-nut">
+            <a class="nut nut-chinh" href="#" data-form-nhat-ky>Gửi nhật ký của bạn ↗</a>
+            <a class="nut nut-vien" href="nhat-ky.html">Xem tất cả nhật ký →</a>
+          </div>
+        </div>
+        <div class="luoi-so" data-nhat-ky="gon" data-gioi-han="2"></div>
+      </div>
+    </section>
+
+    <!-- ===== Bản đồ số thu nhỏ (js/ban-do-nho.js). Chỉ tải khi người xem cuộn tới gần ===== -->
+    <section class="bdn" id="ban-do-nho">
+      <div class="khung">
+        <div class="dau-phan dau-giua">
+          <span class="nho">Bản đồ số</span>
+          <h2>Những địa danh trong bài học</h2>
+          <p>Nhật ký trải nghiệm của bạn sẽ được chia sẻ trên hệ thống bản đồ số này</p>
+        </div>
+        <div class="bdn-khung">
+          <div id="bdn-map" role="region" aria-label="Bản đồ thu nhỏ các địa danh trong bài học"><div class="bdn-cho">Đang tải bản đồ…</div></div>
+          <p class="bdn-chu-giai"><span><i></i>Địa danh trong bài học</span><span><i class="tim"></i>Nhật ký trải nghiệm</span></p>
+          <a class="nut nut-chinh bdn-mo" href="ban-do.html">Mở bản đồ số →</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== Chân trang ===== -->
+  <footer class="chan-trang">
+    <div class="khung">
+      <div>
+        <div class="logo"><img class="logo-dau" src="assets/images/logo.jpg" alt="" width="44" height="44"> Mình Kể Nớ Nghe</div>
+        <p>Đề tài nghiên cứu khoa học: nâng cao hiệu quả tiếp cận tri thức địa phương qua nghiên cứu nhận thức, hành vi của học sinh THPT Nguyễn Trường Tộ, Huế.</p>
+      </div>
+      <div>
+        <h4>Booklet</h4>
+        <ul>
+          <li><a href="booklet.html?sach=vhls">Cuốn 1: Văn hóa – Lịch sử</a></li>
+          <li><a href="booklet.html?sach=dlkt">Cuốn 2: Địa lý – Kinh tế</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Khám phá</h4>
+        <ul>
+          <li><a href="ban-do.html">Bản đồ số</a></li>
+          <li><a href="nhat-ky.html">Nhật ký trải nghiệm</a></li>
+          <li><a href="bai-tap.html">Bài tập</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Về dự án</h4>
+        <ul>
+          <li><a href="gioi-thieu.html">Đề tài nghiên cứu</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61584367916503" target="_blank" rel="noopener">Fanpage ↗</a></li>
+        </ul>
+        <h4 class="h4-tiep">Nhóm thực hiện</h4>
+        <ul>
+          <li>Lê Đức Quân</li>
+          <li>Nguyễn Minh Anh</li>
+        </ul>
+      </div>
+      <p class="ban-quyen">© 2026 Nhóm nghiên cứu THPT Nguyễn Trường Tộ, Huế.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+  <script src="js/books.js?v=54"></script>
+  <script src="js/flipbook.js?v=54"></script>
+  <script src="data/nhat-ky.js?v=54"></script>
+  <script src="js/nhat-ky.js?v=54"></script>
+  <script src="data/hoat-dong.js?v=54"></script>
+  <script src="js/hoat-dong.js?v=54"></script>
+  <script src="js/ban-do-nho.js?v=54"></script>
+  <script src="js/main.js?v=54"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài tập – Mình Kể Nớ Nghe</title>
+  <meta name="description" content="Bốn đề trắc nghiệm và đúng sai về văn hóa, lịch sử, địa lý, kinh tế Huế, soạn theo 2 cuốn booklet Mình Kể Nớ Nghe.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css?v=54">
+  <link rel="stylesheet" href="css/bai-tap.css?v=54">
+</head>
+<body>
+  <header class="thanh-tren">
+    <div class="khung">
+      <a href="index.html" class="logo"><img class="logo-dau" src="assets/images/logo.jpg" alt="" width="44" height="44"> Mình Kể Nớ Nghe</a>
+      <nav class="menu" id="menu">
+        <a href="index.html">Trang chủ</a>
+        <a href="gioi-thieu.html">Đề tài</a>
+        <a href="nhat-ky.html">Nhật ký</a>
+        <a href="ban-do.html">Bản đồ số</a>
+        <a href="bai-tap.html" class="dang-o">Bài tập</a>
+      </nav>
+      <a href="index.html#ke-sach" class="nut nut-chinh nut-booklet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2z"/><path d="M12 6.5v13"/></svg>Đọc booklet</a>
+      <button class="nut-menu" id="nut-menu" aria-label="Mở menu"><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Màn 1: chọn đề. Các thẻ đề do js/bai-tap.js vẽ từ data/bai-tap.js -->
+    <div id="bt-chon-de">
+      <section class="dau-trang">
+        <div class="khung">
+          <h1>Bài tập</h1>
+          <p>Mỗi đề có 12 câu trắc nghiệm và 2 câu đúng sai, soạn theo nội dung booklet.</p>
+        </div>
+      </section>
+      <section class="bt-ds-nhom">
+        <div class="khung" data-bt-ds></div>
+      </section>
+    </div>
+
+    <!-- Màn 2: làm bài (mở bằng bai-tap.html#vhls-1, #vhls-2, #dlkt-1, #dlkt-2) -->
+    <section class="bt-lam" id="bt-lam" hidden>
+      <div class="khung bt-khung">
+        <a class="bt-quay" href="#">← Chọn đề khác</a>
+        <p class="bt-cuon" data-bt-cuon></p>
+        <h1 class="bt-ten" data-bt-ten></h1>
+        <div class="bt-ket-qua" data-bt-ket-qua hidden></div>
+        <form data-bt-form novalidate></form>
+      </div>
+      <div class="bt-thanh-nop" data-bt-thanh>
+        <span class="bt-dem" data-bt-dem></span>
+        <button type="button" class="nut nut-chinh" data-bt-nop>Nộp bài</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Chân trang ===== -->
+  <footer class="chan-trang">
+    <div class="khung">
+      <div>
+        <div class="logo"><img class="logo-dau" src="assets/images/logo.jpg" alt="" width="44" height="44"> Mình Kể Nớ Nghe</div>
+        <p>Đề tài nghiên cứu khoa học: nâng cao hiệu quả tiếp cận tri thức địa phương qua nghiên cứu nhận thức, hành vi của học sinh THPT Nguyễn Trường Tộ, Huế.</p>
+      </div>
+      <div>
+        <h4>Booklet</h4>
+        <ul>
+          <li><a href="booklet.html?sach=vhls">Cuốn 1: Văn hóa – Lịch sử</a></li>
+          <li><a href="booklet.html?sach=dlkt">Cuốn 2: Địa lý – Kinh tế</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Khám phá</h4>
+        <ul>
+          <li><a href="ban-do.html">Bản đồ số</a></li>
+          <li><a href="nhat-ky.html">Nhật ký trải nghiệm</a></li>
+          <li><a href="bai-tap.html">Bài tập</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Về dự án</h4>
+        <ul>
+          <li><a href="gioi-thieu.html">Đề tài nghiên cứu</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61584367916503" target="_blank" rel="noopener">Fanpage ↗</a></li>
+        </ul>
+        <h4 class="h4-tiep">Nhóm thực hiện</h4>
+        <ul>
+          <li>Lê Đức Quân</li>
+          <li>Nguyễn Minh Anh</li>
+        </ul>
+      </div>
+      <p class="ban-quyen">© 2026 Nhóm nghiên cứu THPT Nguyễn Trường Tộ, Huế.</p>
+    </div>
+  </footer>
+
+  <script src="js/books.js?v=54"></script>
+  <script src="data/bai-tap.js?v=54"></script>
+  <script src="js/bai-tap.js?v=54"></script>
+  <script src="js/main.js?v=54"></script>
+</body>
+</html>

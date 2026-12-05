@@ -1,0 +1,4 @@
+# Những file KHÔNG đưa lên GitHub (kho công khai, ai cũng xem được)
+.DS_Store
+.claude/
+CLAUDE.md

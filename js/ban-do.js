@@ -1,0 +1,610 @@
+/* Bản đồ số
+   - Cờ đỏ: địa danh của nhóm (data/dia-danh.js). Cờ tím: nhật ký người dùng (data/nhat-ky.js).
+   - Bấm cờ đỏ → thẻ địa danh. Thẻ thông tin chính là 2 trang sách của bài có địa danh đó.
+     Bấm cờ tím → thẻ là các bức thư nhật ký viết về nơi đó (nhiều bài thì hiện đủ).
+   - "Xem 360°" → cảnh 360° nhúng từ Google Maps. Một nơi có thể có nhiều cảnh, bấm ‹ › để chuyển.
+     Nơi chưa có 360° mà có ảnh tư liệu thì nút thành "Xem ảnh tư liệu".
+   - Nút định vị → chấm xanh chỗ mình đứng, báo địa danh gần nhất.
+   - Con lăn chuột, touchpad: phóng to trôi mượt (xem cuonMuot bên dưới).
+   Mở thẳng một địa danh: ban-do.html#lang-minh-mang · mở luôn cảnh 360°: ban-do.html#xem-360-lang-minh-mang
+*/
+(function () {
+  const DIA_DANH = window.DIA_DANH || [];
+  const NHAT_KY = window.NHAT_KY || [];
+  const BOOKS = window.BOOKS || {};
+
+  const TAM_HUE = L.latLng(16.4637, 107.5909); // trung tâm Huế (quanh cầu Trường Tiền)
+  const BAN_KINH = 20000;                       // phần lớn địa danh nằm trong 20 km quanh trung tâm
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+
+  const TEN_MANG = { ls: "Lịch sử", vh: "Văn hóa", dl: "Địa lý", nk: "Nhật ký" };
+
+  // Biểu tượng nhỏ cho từng mảng (vẽ bằng nét, đổi màu theo chữ)
+  const net = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON = {
+    ls: net('<path d="M3 9l9-5 9 5M5 9v10M19 9v10M9.5 19v-5h5v5M3 20h18"/>'),                       // cổng thành
+    vh: net('<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>'), // quyển sách
+    dl: net('<path d="M2 19l7-12 4 6 2.5-3.5L22 19z"/>'),                                             // núi
+    nk: net('<path d="M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2zM10 8h5M10 12h5"/>'),                  // sổ tay
+    tat: net('<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>')
+  };
+  const ICON_360 = net('<ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3a4 9 0 0 1 0 18 4 9 0 0 1 0-18"/>');
+  const ICON_ANH = net('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>');
+  const ICON_VI_TRI = net('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>');
+
+  /* ---------- Cảnh 360° và ảnh tư liệu ---------- */
+  // Mức phóng mặc định của Google Maps (góc nhìn khoảng 75°). Mã nhúng nào có số nhỏ hơn (góc quá rộng,
+  // hình méo, kéo nhẹ đã xoay xa) thì nâng lên mức này cho dễ xem.
+  const ZOOM_360 = 0.7820865974627469;
+
+  // Lấy đường dẫn nhúng từ đoạn <iframe ...> Google Maps (hoặc dán thẳng đường dẫn). Chỉ nhận link nhúng Google Maps.
+  function link360(s) {
+    const m = String(s || "").match(/src="([^"]+)"/);
+    const url = (m ? m[1] : String(s || "")).trim().replace(/&amp;/g, "&");
+    if (!url.startsWith("https://www.google.com/maps/embed")) return "";
+    return url.replace(/!5f([\d.]+)/, (_, z) => "!5f" + Math.max(Number(z) || 0, ZOOM_360));
+  }
+
+  // Các cảnh của một địa danh: cảnh 360° trước, ảnh tư liệu sau
+  function dsCanh(d) {
+    const ds360 = Array.isArray(d.xem360) ? d.xem360 : (d.xem360 ? [d.xem360] : []);
+    const canh = ds360
+      .map((x) => (typeof x === "string" ? { ten: "", nhung: x } : x))
+      .map((x) => ({ loai: "360", ten: x.ten || "", link: link360(x.nhung) }))
+      .filter((x) => x.link);
+    (d.anh || []).forEach((a) => {
+      const x = typeof a === "string" ? { src: a } : a;
+      if (x.src) canh.push({ loai: "anh", ten: x.moTa || "", src: x.src, nguon: x.nguon || "" });
+    });
+    return canh;
+  }
+
+  /* ---------- Dữ liệu cờ ---------- */
+  const coDo = DIA_DANH.map((d) => {
+    const canh = dsCanh(d);
+    return {
+      ...d, loai: "do", canh, co360: canh.some((x) => x.loai === "360"),
+      nk: NHAT_KY.filter((b) => b.maDiaDanh && b.maDiaDanh === d.id)
+    };
+  });
+
+  // Nhật ký không thuộc cờ đỏ nào → gom theo địa danh thành cờ tím
+  const nhomTim = {};
+  NHAT_KY.forEach((b) => {
+    if (coDo.some((d) => d.id === b.maDiaDanh) || !Array.isArray(b.toaDo)) return;
+    const k = b.maDiaDanh || b.id;
+    if (!nhomTim[k]) nhomTim[k] = { id: k, loai: "tim", mang: "nk", ten: b.diaDanh, toaDo: b.toaDo, canh: [], nk: [] };
+    nhomTim[k].nk.push(b);
+  });
+  const tatCaCo = [...coDo, ...Object.values(nhomTim)];
+
+  /* ---------- Bản đồ và 2 lớp nền ---------- */
+  // Vùng được kéo tới: 20 km quanh trung tâm, nới thêm cho đủ mọi cờ (có nơi xa hơn, như khu Nguyễn Tri Phương)
+  const vungBanDo = TAM_HUE.toBounds(BAN_KINH * 2);
+  if (tatCaCo.length) vungBanDo.extend(L.latLngBounds(tatCaCo.map((c) => c.toaDo)));
+  const vungGioiHan = vungBanDo.pad(0.3);
+
+  const khungMap = document.getElementById("ban-do");
+  const map = L.map(khungMap, {
+    zoomControl: false,
+    minZoom: 10, maxZoom: 19,
+    zoomSnap: 0,               // không ép về số nguyên sau khi chụm 2 ngón → hết cú giật cuối
+    zoomDelta: 1,              // nút + và − vẫn mỗi lần 1 nấc
+    scrollWheelZoom: false,    // tắt kiểu cuộn nhảy nấc của Leaflet, dùng cuonMuot() bên dưới
+    inertiaDeceleration: 2400, // kéo rồi thả tay: bản đồ trôi thêm một đoạn rồi dừng êm
+    maxBounds: vungGioiHan,
+    maxBoundsViscosity: 0.8
+  });
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+
+  // Giữ sẵn nhiều ô ảnh quanh khung nhìn và tải ảnh ngay cả khi đang kéo → đỡ thấy ô trống
+  const NEN = { keepBuffer: 4, updateWhenIdle: false };
+  const nenVeTinh = L.layerGroup([
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      ...NEN, maxNativeZoom: 18, maxZoom: 19, attribution: "Ảnh vệ tinh © Esri, Maxar, Earthstar Geographics"
+    }),
+    // Lớp chữ tên địa phương phủ lên ảnh vệ tinh cho dễ định hướng
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+      ...NEN, maxNativeZoom: 18, maxZoom: 19
+    })
+  ]);
+  // Bản đồ đường phố lấy của Esri (cùng nơi với ảnh vệ tinh), có tên đường, tên phường tiếng Việt.
+  // Không dùng tile.openstreetmap.org: nhiều nhà mạng ở Việt Nam chặn tên miền này nên bản đồ ra toàn ô trống.
+  const nenDuongPho = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+    ...NEN, maxNativeZoom: 18, maxZoom: 19, attribution: "Bản đồ © Esri, HERE, Garmin, USGS, © OpenStreetMap contributors và cộng đồng GIS"
+  });
+
+  let nenDangDung = null;
+  function doiNen(loai) {
+    if (nenDangDung) map.removeLayer(nenDangDung);
+    nenDangDung = loai === "duong" ? nenDuongPho : nenVeTinh;
+    nenDangDung.addTo(map);
+    document.querySelectorAll("[data-nen]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.nen === loai)));
+  }
+  doiNen("ve-tinh");
+
+  L.control.zoom({ position: "bottomright", zoomInTitle: "Phóng to", zoomOutTitle: "Thu nhỏ" }).addTo(map);
+
+  // Nút "Tôi đang ở đâu" (đặt trên nút phóng to/thu nhỏ)
+  const NutViTri = L.Control.extend({
+    onAdd() {
+      const nut = L.DomUtil.create("button", "bd-vi-tri");
+      nut.type = "button";
+      nut.title = "Tôi đang ở đâu";
+      nut.setAttribute("aria-label", "Tôi đang ở đâu");
+      nut.innerHTML = ICON_VI_TRI;
+      L.DomEvent.disableClickPropagation(nut);
+      L.DomEvent.on(nut, "click", timViTri);
+      return nut;
+    }
+  });
+  const nutViTri = new NutViTri({ position: "bottomright" }).addTo(map).getContainer();
+
+  /* ---------- Phóng to bằng con lăn chuột / touchpad: trôi mượt như Google Maps ----------
+     Leaflet mặc định nhảy từng nấc nguyên (14 → 15 → 16), vuốt touchpad nhẹ cũng nhảy cả nấc nên thấy giật, quá nhạy.
+     Ở đây mỗi lần cuộn chỉ cộng dồn "mức zoom cần tới", còn bản đồ thì trôi dần tới đó qua từng khung hình.
+     Chỗ nằm dưới con trỏ chuột đứng yên trong lúc phóng.
+     Muốn nhạy hơn: tăng NHAY_CUON hoặc NHAY_CHUM. Muốn trôi lâu hơn: giảm DO_TRON. */
+  const NHAY_CUON = 1 / 220;  // cuộn con lăn, vuốt 2 ngón: khoảng 220px cuộn = 1 nấc zoom (1 nấc con lăn ≈ nửa nấc zoom)
+  const NHAY_CHUM = 1 / 70;   // chụm, xòe 2 ngón trên touchpad: ngón xòe gấp đôi = 1 nấc zoom
+  const DO_TRON = 0.16;       // mỗi khung hình đi 16% quãng còn lại → chậm dần rồi dừng êm
+
+  let dungCuon = () => {};
+  (function cuonMuot() {
+    let dich = 0, neo = null, chuot = null, tron = DO_TRON, dangChay = false, raf = 0, truoc = 0;
+
+    khungMap.addEventListener("wheel", (e) => {
+      e.preventDefault();                          // không cuộn cả trang
+      if (map._animatingZoom) return;              // đang chạy hiệu ứng của nút + − thì bỏ qua
+      let d = e.deltaY;
+      if (e.deltaMode === 1) d *= 32;              // Firefox tính theo dòng
+      else if (e.deltaMode === 2) d *= 400;        // tính theo trang
+      else if (d && d % 4.000244140625 === 0) d *= 25; // Chrome, Safari trên máy Mac + chuột thường báo số rất nhỏ
+      if (!d) return;
+      const dz = -d * (e.ctrlKey ? NHAY_CHUM : NHAY_CUON);
+      if (!dangChay) batDau();
+      tron = e.ctrlKey ? DO_TRON * 2 : DO_TRON;   // chụm 2 ngón: bám tay hơn
+      dich = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), dich + Math.max(-1, Math.min(1, dz))));
+      chuot = map.mouseEventToContainerPoint(e);
+      neo = map.containerPointToLatLng(chuot);
+    }, { passive: false });
+
+    function batDau() {
+      map._stop();                   // dừng đà kéo hoặc hiệu ứng bay đang chạy
+      dangChay = true;
+      dich = map.getZoom();
+      map._moveStart(true, false);   // báo cho các lớp bản đồ: bắt đầu phóng
+      truoc = performance.now();
+      raf = requestAnimationFrame(chay);
+    }
+
+    function chay(t) {
+      const dt = Math.min(50, Math.max(1, t - truoc));
+      truoc = t;
+      const z = map.getZoom();
+      const buoc = 1 - Math.pow(1 - tron, dt / 16.7);  // máy 60 hay 120 khung hình/giây đều trôi như nhau
+      let zMoi = z + (dich - z) * buoc;
+      if (Math.abs(dich - zMoi) < 0.002) zMoi = dich;
+      // Tính tâm mới sao cho điểm dưới con trỏ đứng yên
+      const lech = chuot.subtract(map.getSize().divideBy(2));
+      const tam = map._limitCenter(map.unproject(map.project(neo, zMoi).subtract(lech), zMoi), zMoi, map.options.maxBounds);
+      map._move(tam, zMoi, { pinch: true, round: false }); // cùng cách Leaflet làm khi chụm 2 ngón trên điện thoại
+      if (zMoi === dich) { ketThuc(); return; }
+      raf = requestAnimationFrame(chay);
+    }
+
+    function ketThuc() {
+      dangChay = false;
+      map.fire("zoom");      // để lớp ảnh nền tải đúng độ nét của mức zoom mới
+      map._moveEnd(true);
+    }
+
+    // Đang trôi mà người dùng kéo bản đồ, bấm nút + −, hay bản đồ tự bay tới cờ → dừng trôi
+    dungCuon = () => { if (dangChay) { cancelAnimationFrame(raf); ketThuc(); } };
+    map.on("dragstart", dungCuon);
+    map.on("zoomanim", () => { if (dangChay) { cancelAnimationFrame(raf); dangChay = false; } });
+  })();
+
+  /* ---------- Cờ ---------- */
+  function hinhCo(c) {
+    const so = c.loai === "do" ? c.nk.length : 0;
+    return L.divIcon({
+      className: "bd-co-boc",
+      iconSize: [40, 52],
+      iconAnchor: [20, 50],
+      html: `<div class="bd-co ${c.loai}${c.co360 ? " co-360" : ""}">
+          <svg class="bd-ghim" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 50S3.5 33 3.5 20a16.5 16.5 0 0 1 33 0C36.5 33 20 50 20 50z"/></svg>
+          <span class="bd-co-icon">${ICON[c.mang] || ICON.tat}</span>
+          ${c.co360 ? '<span class="bd-co-360">360°</span>' : ""}
+          ${so ? `<span class="bd-co-nk">${so}</span>` : ""}
+          <span class="bd-co-ten">${esc(c.ten)}</span>
+        </div>`
+    });
+  }
+
+  tatCaCo.forEach((c) => {
+    c.marker = L.marker(c.toaDo, { icon: hinhCo(c), title: c.ten, alt: c.ten, riseOnHover: true })
+      .on("click", () => moThe(c))
+      .addTo(map);
+  });
+
+  // Phóng to đủ gần thì hiện tên dưới mọi cờ
+  const capNhatTen = () => khungMap.classList.toggle("hien-ten", map.getZoom() >= 15);
+  map.on("zoom zoomend", capNhatTen);
+
+  // Khung nhìn: mặc định ôm các cờ quanh trung tâm Huế (nơi xa thì kéo, thu nhỏ hoặc lọc theo mảng để thấy)
+  function omCo(ds, bay) {
+    if (!ds.length) { map.setView(TAM_HUE, 13); return; }
+    const vung = L.latLngBounds(ds.map((c) => c.toaDo));
+    const tuyChon = { paddingTopLeft: [60, 120], paddingBottomRight: [60, 50], maxZoom: 15 }; // trên chừa chỗ thanh lọc + chiều cao cờ
+    if (bay) map.flyToBounds(vung, { ...tuyChon, duration: 0.8 });
+    else map.fitBounds(vung, tuyChon);
+  }
+  const coGanTam = () => {
+    const gan = tatCaCo.filter((c) => map.distance(c.toaDo, TAM_HUE) <= BAN_KINH);
+    return gan.length ? gan : tatCaCo;
+  };
+
+  /* ---------- Thanh lọc ---------- */
+  const thanhLoc = document.getElementById("bd-loc");
+  const dsLoc = [["tat", "Tất cả"], ["ls", "Lịch sử"], ["vh", "Văn hóa"], ["dl", "Địa lý"], ["nk", "Nhật ký"]];
+  thanhLoc.innerHTML = dsLoc.map(([ma, ten]) =>
+    `<button type="button" data-loc="${ma}" aria-pressed="${ma === "tat"}">${ICON[ma]}${ten}</button>`).join("");
+
+  function locCo(ma) {
+    const hien = [];
+    tatCaCo.forEach((c) => {
+      const ok = ma === "tat" || (ma === "nk" ? c.nk.length > 0 : c.mang === ma);
+      if (ok) { c.marker.addTo(map); hien.push(c); } else c.marker.remove();
+    });
+    thanhLoc.querySelectorAll("[data-loc]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.loc === ma)));
+    if (coDangChon && !map.hasLayer(coDangChon.marker)) dongThe();
+    if (!coDangChon) { dungCuon(); omCo(ma === "tat" ? coGanTam() : hien, true); } // đưa khung nhìn về đủ các cờ đang hiện
+  }
+
+  /* ---------- Trang sách của bài (thẻ thông tin) ---------- */
+  function thongTinBai(c) {
+    const sach = BOOKS[c.sach];
+    if (!sach || !c.bai) return null;
+    const i = sach.bai.findIndex((b) => b.ma === c.bai);
+    if (i < 0) return null;
+    return { sach, idSach: c.sach, i, bai: sach.bai[i] };
+  }
+
+  // 2 trang sách nằm cạnh nhau: ảnh xuất từ Canva nếu đã có, chưa có thì vẽ trang mẫu.
+  // Chưa gắn bài nào (bai: "") thì vẽ 2 trang chờ, ghi "slide đang cập nhật".
+  function trangSach(c) {
+    const tt = thongTinBai(c);
+    if (!tt) {
+      return `<div class="bd-trang-doi cho-slide" role="img" aria-label="Slide bài học về ${esc(c.ten)} đang cập nhật">
+          <span class="bd-trang-mau"><b>${esc(TEN_MANG[c.mang] || "")}</b><i>${esc(c.chuDe || c.ten)}</i><span class="o"></span><span class="dong"></span><span class="dong ngan"></span></span>
+          <span class="bd-trang-mau"><i>Phiếu nhiệm vụ khám phá</i><span class="dong"></span><span class="dong"></span><span class="dong"></span><span class="dong ngan"></span></span>
+          <span class="bd-trang-goi-y">Slide bài học đang cập nhật</span>
+        </div>`;
+    }
+    // Mỗi bài 1 trang; lấy 2 trang nằm cạnh nhau khi mở sách (trang lẻ bên trái, chẵn bên phải)
+    const t = tt.bai.trang;
+    const doi = t % 2 ? [t, t + 1] : [t - 1, t];
+    let hai;
+    if (tt.sach.soTrangAnh) {
+      const file = (n) => `assets/booklet/${tt.idSach}/${String(n + 1).padStart(2, "0")}.jpg`;
+      hai = doi.map((n) => `<img src="${file(n)}" alt="${esc(tt.sach.cuon)}, trang ${n}" loading="lazy">`).join("");
+    } else {
+      hai = `
+        <span class="bd-trang-mau"><b>${esc(TEN_MANG[c.mang])}</b><i>${esc(tt.bai.ten)}</i><span class="o"></span><span class="dong"></span><span class="dong ngan"></span></span>
+        <span class="bd-trang-mau"><i>Phiếu nhiệm vụ khám phá</i><span class="dong"></span><span class="dong"></span><span class="dong"></span><span class="dong ngan"></span></span>`;
+    }
+    return `<button type="button" class="bd-trang-doi" data-bd-sach="${esc(c.id)}" aria-label="Mở sách tới ${esc(tt.bai.ten)}">
+        ${hai}<span class="bd-trang-goi-y">Bấm để mở sách</span></button>`;
+  }
+
+  /* ---------- Thẻ địa danh ---------- */
+  const the = document.getElementById("bd-the");
+  let coDangChon = null, hengAn = 0;
+
+  // Một bức thư nhật ký: dùng đúng cuốn sổ nhỏ của trang Nhật ký (js/nhat-ky.js). Bấm vào là mở sổ to.
+  function bucThu(b) {
+    if (window.SoNhoNhatKy) return SoNhoNhatKy(b);
+    return `<p><a href="nhat-ky.html#${esc(b.id)}" data-mo-nk="${esc(b.id)}">${esc(b.diaDanh)}</a></p>`;
+  }
+
+  // Nút xem cảnh: có 360° thì "Xem 360°", chỉ có ảnh thì "Xem ảnh tư liệu"
+  function nutXem(c) {
+    if (!c.canh.length) return "";
+    const so = c.canh.length > 1 ? ` <small>(${c.canh.length} ${c.co360 ? "cảnh" : "ảnh"})</small>` : "";
+    return c.co360
+      ? `<button type="button" class="nut nut-chinh" data-bd-xem="${esc(c.id)}">${ICON_360}Xem 360°${so}</button>`
+      : `<button type="button" class="nut nut-chinh" data-bd-xem="${esc(c.id)}">${ICON_ANH}Xem ảnh tư liệu${so}</button>`;
+  }
+
+  function noiDungThe(c) {
+    const dong = '<button class="bd-the-dong" type="button" aria-label="Đóng thẻ">×</button>';
+    if (c.loai === "tim") {
+      return `${dong}
+        <span class="bd-nhan tim">${ICON.nk}Nhật ký trải nghiệm${c.nk.length > 1 ? ` · ${c.nk.length} bức thư` : ""}</span>
+        <h2 id="bd-the-ten">${esc(c.ten)}</h2>
+        <div class="bd-thu">${c.nk.map(bucThu).join("")}</div>`;
+    }
+    const tt = thongTinBai(c);
+    const cuon = tt ? tt.sach.cuon : (BOOKS[c.sach] || {}).cuon;
+    return `${dong}
+      <span class="bd-nhan">${ICON[c.mang]}${esc(TEN_MANG[c.mang])}${cuon ? " · " + esc(cuon) : ""}</span>
+      <h2 id="bd-the-ten">${esc(c.ten)}</h2>
+      ${c.chuDe ? `<p class="bd-chu-de">${esc(c.chuDe)}</p>` : ""}
+      ${c.diaChi ? `<p class="bd-dia-chi">${ICON.tat}<span>${esc(c.diaChi)}</span></p>` : ""}
+      ${trangSach(c)}
+      <div class="bd-hang-nut">
+        ${nutXem(c)}
+        ${tt ? `<button type="button" class="nut nut-vien" data-bd-sach="${esc(c.id)}">Mở trong sách</button>` : ""}
+      </div>
+      ${c.canh.length ? "" : '<p class="bd-ghi">Ảnh tư liệu của nơi này đang cập nhật.</p>'}
+      ${c.nk.length ? `<h3 class="bd-tieu-de-nho">Nhật ký tại đây (${c.nk.length})</h3><div class="bd-thu">${c.nk.map(bucThu).join("")}</div>` : ""}`;
+  }
+
+  function danhDauCo(c, bat) {
+    const el = c && c.marker.getElement();
+    if (el) el.querySelector(".bd-co").classList.toggle("dang-chon", bat);
+  }
+
+  function moThe(c) {
+    clearTimeout(hengAn);
+    danhDauCo(coDangChon, false);
+    coDangChon = c;
+    danhDauCo(c, true);
+    the.innerHTML = noiDungThe(c);
+    the.hidden = false;
+    the.scrollTop = 0;
+    requestAnimationFrame(() => the.classList.add("mo"));
+    dichToi(c.toaDo);
+  }
+
+  function dongThe() {
+    if (!coDangChon) return;
+    danhDauCo(coDangChon, false);
+    coDangChon = null;
+    the.classList.remove("mo");
+    hengAn = setTimeout(() => { the.hidden = true; }, 300);
+  }
+
+  // Bay tới cờ, chừa chỗ cho thẻ (điện thoại: thẻ ở dưới; máy tính: thẻ bên trái)
+  function dichToi(toaDo) {
+    dungCuon();
+    const z = Math.max(map.getZoom(), 15);
+    const dienThoai = window.innerWidth <= 860;
+    const lech = dienThoai ? L.point(0, the.offsetHeight / 2) : L.point(-(the.offsetWidth + 16) / 2, 0);
+    map.flyTo(map.unproject(map.project(toaDo, z).add(lech), z), z, { duration: 0.8 });
+  }
+
+  map.on("click", dongThe);
+
+  /* ---------- Xem cảnh 360° (nhúng Google Maps) và ảnh tư liệu, toàn màn hình ---------- */
+  let khung360 = null, dang360 = false, daGhi360 = false, coXem = null, soCanh = 0;
+  const phan = {}; // các phần trong khung xem, tìm một lần cho nhanh
+
+  function tao360() {
+    khung360 = document.createElement("div");
+    khung360.className = "bd-360";
+    khung360.hidden = true;
+    khung360.setAttribute("role", "dialog");
+    khung360.setAttribute("aria-modal", "true");
+    khung360.setAttribute("aria-labelledby", "bd-360-ten");
+    khung360.innerHTML = `
+      <div class="bd-360-tren">
+        <div class="bd-360-chu">
+          <p class="bd-360-ten" id="bd-360-ten"></p>
+          <p class="bd-360-phu"></p>
+        </div>
+        <div class="bd-360-chuyen" hidden>
+          <button type="button" class="bd-360-lui" aria-label="Cảnh trước">‹</button>
+          <span class="bd-360-so" aria-live="polite"></span>
+          <button type="button" class="bd-360-toi" aria-label="Cảnh sau">›</button>
+        </div>
+        <button class="bd-dong-360" type="button" aria-label="Đóng">×</button>
+      </div>
+      <div class="bd-360-canh">
+        <div class="bd-360-cho" aria-hidden="true"><span></span>Đang tải cảnh…</div>
+        <iframe allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Cảnh 360° trên Google Maps"></iframe>
+        <figure class="bd-360-anh" hidden><img alt=""><figcaption></figcaption></figure>
+        <aside class="bd-the-noi" aria-label="Trang sách của địa danh"></aside>
+      </div>`;
+    document.body.appendChild(khung360);
+    phan.ten = khung360.querySelector(".bd-360-ten");
+    phan.phu = khung360.querySelector(".bd-360-phu");
+    phan.chuyen = khung360.querySelector(".bd-360-chuyen");
+    phan.so = khung360.querySelector(".bd-360-so");
+    phan.iframe = khung360.querySelector("iframe");
+    phan.anh = khung360.querySelector(".bd-360-anh");
+    phan.theNoi = khung360.querySelector(".bd-the-noi");
+
+    // Cảnh tải xong thì tắt vòng xoay "đang tải", hiện dần cảnh lên
+    phan.iframe.addEventListener("load", () => { if (phan.iframe.getAttribute("src") !== "about:blank") khung360.classList.add("da-tai"); });
+    phan.anh.querySelector("img").addEventListener("load", () => khung360.classList.add("da-tai"));
+    khung360.querySelector(".bd-dong-360").addEventListener("click", dong360);
+    khung360.querySelector(".bd-360-lui").addEventListener("click", () => hienCanh(soCanh - 1));
+    khung360.querySelector(".bd-360-toi").addEventListener("click", () => hienCanh(soCanh + 1));
+  }
+
+  function hienCanh(i) {
+    const ds = coXem.canh, n = ds.length;
+    soCanh = ((i % n) + n) % n;
+    const canh = ds[soCanh];
+    khung360.classList.remove("da-tai");
+    khung360.classList.toggle("la-anh", canh.loai === "anh");
+    if (canh.loai === "360") {
+      phan.anh.hidden = true;
+      phan.iframe.src = canh.link;
+      phan.phu.textContent = (canh.ten ? canh.ten + " · " : "") + "Ảnh 360°: Google Maps";
+    } else {
+      phan.iframe.src = "about:blank";
+      const img = phan.anh.querySelector("img");
+      img.src = canh.src;
+      img.alt = canh.ten || `Ảnh tư liệu ${coXem.ten}`;
+      phan.anh.querySelector("figcaption").textContent = [canh.ten, canh.nguon].filter(Boolean).join(" · ");
+      phan.anh.hidden = false;
+      phan.phu.textContent = canh.ten ? canh.ten : "Ảnh tư liệu";
+      if (img.complete && img.naturalWidth) khung360.classList.add("da-tai");
+    }
+    phan.chuyen.hidden = n < 2;
+    phan.so.textContent = `${soCanh + 1}/${n}`;
+  }
+
+  function mo360(id, ghiLichSu) {
+    const c = coDo.find((x) => x.id === id);
+    if (!c || !c.canh.length) return;
+    if (!khung360) tao360();
+    coXem = c;
+    phan.ten.innerHTML = ICON.tat + esc(c.ten);
+    hienCanh(0);
+
+    // Trang sách nổi trên cảnh
+    const trang = trangSach(c);
+    // Điện thoại xem ảnh tư liệu: thu gọn trang sách lúc đầu cho khỏi che ảnh và dòng ghi nguồn ảnh
+    const gonLucDau = !c.co360 && matchMedia("(max-width: 600px)").matches;
+    phan.theNoi.classList.toggle("thu-gon", gonLucDau);
+    phan.theNoi.innerHTML = `
+      <div class="bd-the-noi-dau">
+        <span>${ICON.vh}Trang sách · ${esc(TEN_MANG[c.mang])}</span>
+        <button class="bd-thu-gon" type="button" aria-expanded="${!gonLucDau}" aria-label="${gonLucDau ? "Mở trang sách" : "Thu gọn trang sách"}"></button>
+      </div>
+      <div class="bd-the-noi-than">
+        ${trang}
+        ${thongTinBai(c) ? `<button type="button" class="nut nut-chinh" data-bd-sach="${esc(c.id)}">Mở trong sách</button>` : ""}
+      </div>`;
+
+    khung360.hidden = false;
+    document.documentElement.classList.add("dang-xem-360"); // ẩn bản đồ phía sau cho máy đỡ nặng
+    dang360 = true;
+    if (ghiLichSu) {
+      history.pushState({ bd360: id }, "", "#xem-360-" + id); // nút Quay lại của điện thoại sẽ đóng cảnh
+      daGhi360 = true;
+    }
+    khung360.querySelector(".bd-dong-360").focus({ preventScroll: true });
+  }
+
+  function an360() {
+    if (!khung360) return;
+    khung360.hidden = true;
+    phan.iframe.src = "about:blank"; // dừng tải cảnh 360°
+    document.documentElement.classList.remove("dang-xem-360");
+    dang360 = false;
+    const nut = the.querySelector("[data-bd-xem]");
+    if (nut) nut.focus({ preventScroll: true });
+  }
+
+  function dong360() {
+    if (!dang360) return;
+    if (daGhi360) { daGhi360 = false; history.back(); return; } // popstate bên dưới sẽ đóng
+    an360();
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+
+  window.addEventListener("popstate", () => {
+    if (dang360 && !location.hash.startsWith("#xem-360-")) { daGhi360 = false; an360(); }
+  });
+
+  /* ---------- Tôi đang ở đâu ---------- */
+  const hopBao = document.getElementById("bd-bao");
+  let hengBao = 0, chamToi = null, vongSaiSo = null;
+
+  function bao(html, coGan) {
+    clearTimeout(hengBao);
+    hopBao.innerHTML = `<span>${html}</span>
+      ${coGan ? `<button type="button" class="bd-bao-xem" data-bd-co="${esc(coGan.id)}">Xem</button>` : ""}
+      <button type="button" class="bd-bao-dong" aria-label="Ẩn thông báo">×</button>`;
+    hopBao.hidden = false;
+    hengBao = setTimeout(() => { hopBao.hidden = true; }, 9000);
+  }
+
+  const km = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace(".", ",")} km`);
+
+  function timViTri() {
+    if (!navigator.geolocation) { bao("Trình duyệt này không hỗ trợ định vị."); return; }
+    nutViTri.classList.add("dang-tim");
+    bao("Đang tìm vị trí của bạn…");
+    map.locate({ enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+  }
+
+  map.on("locationfound", (e) => {
+    nutViTri.classList.remove("dang-tim");
+    if (!chamToi) {
+      vongSaiSo = L.circle(e.latlng, { radius: e.accuracy, color: "#1A73E8", weight: 1, opacity: 0.4, fillOpacity: 0.12, interactive: false }).addTo(map);
+      chamToi = L.marker(e.latlng, {
+        icon: L.divIcon({ className: "bd-toi-boc", html: '<span class="bd-toi"></span>', iconSize: [22, 22] }),
+        interactive: false, keyboard: false, zIndexOffset: 1000
+      }).addTo(map);
+    } else {
+      chamToi.setLatLng(e.latlng);
+      vongSaiSo.setLatLng(e.latlng).setRadius(e.accuracy);
+    }
+
+    if (!vungGioiHan.contains(e.latlng)) {
+      bao(`Bạn đang ở ngoài vùng bản đồ, cách trung tâm Huế khoảng ${km(map.distance(e.latlng, TAM_HUE))}.`);
+      return;
+    }
+    let gan = null, xaNhat = Infinity;
+    tatCaCo.forEach((c) => {
+      const d = map.distance(e.latlng, c.toaDo);
+      if (d < xaNhat) { xaNhat = d; gan = c; }
+    });
+    dungCuon();
+    map.flyTo(e.latlng, Math.max(map.getZoom(), 15), { duration: 0.8 });
+    if (gan) bao(`Địa danh gần bạn nhất: <b>${esc(gan.ten)}</b>, cách khoảng ${km(xaNhat)}.`, gan);
+  });
+
+  map.on("locationerror", (e) => {
+    nutViTri.classList.remove("dang-tim");
+    bao(e.code === 1
+      ? "Bạn chưa cho phép web dùng vị trí. Hãy bật định vị rồi bấm lại."
+      : "Chưa lấy được vị trí. Bạn thử lại ở chỗ thoáng hơn nhé.");
+  });
+
+  /* ---------- Bấm nút (gom một chỗ) ---------- */
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    let el;
+    if ((el = t.closest("[data-loc]"))) locCo(el.dataset.loc);
+    else if ((el = t.closest("[data-nen]"))) doiNen(el.dataset.nen);
+    else if ((el = t.closest("[data-bd-xem]"))) mo360(el.dataset.bdXem, true);
+    else if ((el = t.closest("[data-bd-sach]"))) {
+      const c = coDo.find((x) => x.id === el.dataset.bdSach);
+      if (c && thongTinBai(c) && window.MoSach) MoSach(c.sach, c.bai);
+    }
+    else if ((el = t.closest("[data-bd-co]"))) {
+      hopBao.hidden = true;
+      const c = tatCaCo.find((x) => x.id === el.dataset.bdCo);
+      if (c) moThe(c);
+    }
+    else if (t.closest(".bd-the-dong")) dongThe();
+    else if (t.closest(".bd-bao-dong")) hopBao.hidden = true;
+    else if ((el = t.closest(".bd-thu-gon"))) {
+      const thuGon = el.closest(".bd-the-noi").classList.toggle("thu-gon");
+      el.setAttribute("aria-expanded", String(!thuGon));
+      el.setAttribute("aria-label", thuGon ? "Mở trang sách" : "Thu gọn trang sách");
+    }
+  });
+
+  // Esc: đóng cảnh 360° hoặc thẻ. Mũi tên trái/phải: chuyển cảnh.
+  // Sách lật trang hay sổ nhật ký đang mở thì để chúng tự xử lý trước.
+  window.addEventListener("keydown", (e) => {
+    if (document.querySelector(".fb.mo") || document.documentElement.classList.contains("dang-xem-nk")) return;
+    if (e.key === "Escape") { if (dang360) dong360(); else dongThe(); }
+    else if (dang360 && coXem && coXem.canh.length > 1 && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      hienCanh(soCanh + (e.key === "ArrowRight" ? 1 : -1));
+    }
+  }, true);
+
+  /* ---------- Khung nhìn ban đầu ---------- */
+  omCo(coGanTam(), false);
+  capNhatTen();
+
+  // ban-do.html#lang-minh-mang → mở thẻ; #xem-360-lang-minh-mang → mở luôn cảnh 360°
+  const h = decodeURIComponent(location.hash.slice(1));
+  const coDau = tatCaCo.find((c) => c.id === h || "xem-360-" + c.id === h);
+  if (coDau) {
+    moThe(coDau);
+    if (h.startsWith("xem-360-")) mo360(coDau.id, false);
+  }
+})();

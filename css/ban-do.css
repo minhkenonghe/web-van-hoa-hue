@@ -1,0 +1,253 @@
+/* ===== Bản đồ số (ban-do.html) =====
+   Màu lấy từ biến ở đầu css/style.css. Class mới đều bắt đầu bằng "bd-" để không trùng flipbook.css.
+*/
+
+body.trang-ban-do { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.bd-khung { position: relative; flex: 1; min-height: 0; isolation: isolate; }
+#ban-do { position: absolute; inset: 0; z-index: 0; background: #d9ddd8; font-family: var(--font-chu); }
+.bd-an { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Nút <button> dùng class .nut (style.css viết cho thẻ <a>) */
+:where(button.nut) { border: 0; background: none; font: inherit; cursor: pointer; }
+.nut svg { width: 18px; height: 18px; flex: none; }
+.nut-tim { background: var(--tim); color: #fff; box-shadow: 0 6px 18px rgba(126, 42, 140, .25); }
+.nut-tim:hover { background: var(--tim-dam); }
+
+/* ----- Thanh lọc ----- */
+.bd-loc {
+  position: absolute; z-index: 10; top: 12px; left: 12px; max-width: calc(100% - 24px);
+  display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none;
+}
+.bd-loc::-webkit-scrollbar { display: none; }
+.bd-loc button {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: #fff; color: var(--chu); font: 600 .88rem var(--font-chu);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+.bd-loc button svg { width: 16px; height: 16px; color: var(--do); }
+.bd-loc button[data-loc="nk"] svg { color: var(--tim); }
+.bd-loc button[aria-pressed="true"] { background: var(--do); color: #fff; }
+.bd-loc button[data-loc="nk"][aria-pressed="true"] { background: var(--tim); }
+.bd-loc button[aria-pressed="true"] svg { color: #fff; }
+
+/* ----- Đổi nền vệ tinh / bản đồ ----- */
+.bd-nen {
+  position: absolute; z-index: 10; top: 12px; right: 12px; display: flex; overflow: hidden;
+  background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+.bd-nen button { border: 0; background: none; padding: 8px 12px; cursor: pointer; font: 600 .82rem var(--font-chu); color: var(--chu-nhat); }
+.bd-nen button[aria-pressed="true"] { background: var(--toi); color: #fff; }
+
+/* ----- Cờ: đã chuyển sang css/style.css (dùng chung với bản đồ thu nhỏ ở trang chủ) ----- */
+
+/* Chấm xanh "tôi ở đây" */
+.bd-toi-boc { background: none; border: 0; }
+.bd-toi {
+  display: block; width: 22px; height: 22px; border-radius: 50%; border: 3.5px solid #fff;
+  background: #1A73E8; box-shadow: 0 0 0 2px rgba(26, 115, 232, .35), 0 2px 6px rgba(0, 0, 0, .35);
+}
+
+/* Nút định vị + nút phóng to (góc phải dưới) */
+.bd-vi-tri {
+  display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px;
+  border: 0; border-radius: 12px; background: #fff; color: var(--chu); cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+.bd-vi-tri svg { width: 22px; height: 22px; }
+.bd-vi-tri:hover { color: var(--do); }
+.bd-vi-tri.dang-tim svg { color: var(--do); animation: bd-quay 1.2s linear infinite; }
+@keyframes bd-quay { to { transform: rotate(360deg); } }
+.leaflet-touch .leaflet-bar { border: 0; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); overflow: hidden; }
+.leaflet-touch .leaflet-bar a { width: 44px; height: 40px; line-height: 40px; }
+
+/* ----- Thẻ địa danh: điện thoại trượt lên từ dưới, máy tính nằm bên trái ----- */
+.bd-the {
+  position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; max-height: 66%;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 26px 18px 24px; background: #fff; border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, .28);
+  transform: translateY(105%); transition: transform .28s ease;
+}
+.bd-the.mo { transform: none; }
+.bd-the::before { /* gờ nhỏ trên đầu thẻ */
+  content: ""; position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px;
+  border-radius: 2px; background: var(--vien);
+}
+.bd-the-dong {
+  position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; border-radius: 50%;
+  background: var(--nen-phu); color: var(--chu); font-size: 1.45rem; line-height: 1; cursor: pointer;
+}
+.bd-the-dong:hover { background: var(--do-nhat); color: var(--do); }
+.bd-nhan {
+  display: inline-flex; align-items: center; gap: 6px; color: var(--do);
+  font: 700 .76rem var(--font-chu); text-transform: uppercase; letter-spacing: .06em;
+}
+.bd-nhan svg { width: 16px; height: 16px; }
+.bd-nhan.tim { color: var(--tim); }
+.bd-the h2 { margin: 4px 44px 6px 0; font-size: 1.35rem; font-weight: 800; line-height: 1.3; }
+.bd-chu-de { margin: 0 0 4px; font-weight: 600; color: var(--chu); }
+.bd-dia-chi { display: flex; gap: 6px; margin: 0 0 14px; font-size: .86rem; line-height: 1.45; color: var(--chu-nhat); }
+.bd-dia-chi svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--do); }
+.bd-the h2 + .bd-trang-doi { margin-top: 10px; }
+.bd-the .bd-trang-doi { max-width: 340px; }
+.bd-hang-nut { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.bd-hang-nut .nut { flex: 1 1 140px; justify-content: center; }
+.bd-hang-nut .nut small { font-size: .78em; font-weight: 600; opacity: .85; }
+.bd-ghi { margin-top: 10px; font-size: .88rem; color: var(--chu-nhat); }
+.bd-tieu-de-nho { margin: 24px 0 10px; font-size: .95rem; color: var(--tim); }
+
+/* Bức thư nhật ký trong thẻ: cuốn sổ nhỏ của trang Nhật ký, thu gọn cho vừa thẻ */
+.bd-thu { display: grid; gap: 16px; margin-top: 8px; }
+.bd-thu .so-nho { --dong: 26px; padding: 8px 8px 8px 16px; border-radius: 12px; }
+.bd-thu .so-nho:hover { transform: translateY(-2px); }
+.bd-thu .so-nho .trang-giay { --le: 30px; padding: var(--dong) 12px var(--dong) 42px; }
+.bd-thu .doan-trich { max-height: calc(var(--dong) * 6); }
+.bd-thu .doan-trich p { font-size: .9rem; }
+.bd-thu .anh-dan { width: 92px; margin: 6px 2px 6px 10px; }
+.bd-thu .anh-dan .polaroid + .polaroid { display: none; }
+.bd-thu .ten-noi { font-size: 1rem; }
+.bd-thu .ky-ten { font-size: 1.12rem; }
+.bd-thu .con-dau { display: none; }
+
+/* ----- 2 trang sách cạnh nhau (thẻ thông tin của địa danh) ----- */
+.bd-trang-doi {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; aspect-ratio: 296 / 210;
+  padding: 0; border: 0; border-radius: 6px; overflow: hidden; cursor: zoom-in; background: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .16), 0 0 0 1px var(--vien);
+}
+.bd-trang-doi::after { /* bóng gáy sách */
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 22px; margin-left: -11px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .13) 50%, transparent);
+}
+.bd-trang-doi img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bd-trang-doi.cho-slide { cursor: default; } /* chưa có slide: chỉ là 2 trang chờ, không bấm được */
+.bd-trang-doi.cho-slide .bd-trang-goi-y { background: rgba(192, 9, 15, .9); }
+.bd-trang-mau { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 10% 9%; text-align: left; overflow: hidden; }
+.bd-trang-mau b { color: var(--do); font-size: .58rem; text-transform: uppercase; letter-spacing: .06em; }
+.bd-trang-mau i { font-style: normal; font-weight: 800; font-size: .72rem; line-height: 1.25; color: var(--chu); }
+.bd-trang-mau .o { flex: 1; min-height: 20px; border-radius: 4px; background: repeating-linear-gradient(45deg, #efefef 0 6px, #f7f7f7 6px 12px); }
+.bd-trang-mau .dong { flex: none; height: 5px; border-radius: 3px; background: #ebebeb; }
+.bd-trang-mau .dong.ngan { width: 60%; }
+.bd-trang-goi-y {
+  position: absolute; right: 8px; bottom: 8px; z-index: 1; padding: 3px 9px; border-radius: 999px;
+  background: rgba(28, 28, 28, .8); color: #fff; font: 600 .72rem var(--font-chu);
+}
+
+/* ----- Thông báo nhỏ (định vị) ----- */
+.bd-bao {
+  position: absolute; z-index: 15; left: 50%; bottom: 20px; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 140px);
+  display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px;
+  border-radius: 12px; background: var(--toi); color: #fff; font-size: .9rem; line-height: 1.45;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+}
+.bd-bao[hidden] { display: none; }
+.bd-bao button { flex: none; border: 0; cursor: pointer; font: 600 .85rem var(--font-chu); }
+.bd-bao-xem { padding: 6px 12px; border-radius: 999px; background: var(--do); color: #fff; }
+.bd-bao-dong { width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font-size: 1.1rem !important; }
+
+/* ----- Cảnh 360° toàn màn hình ----- */
+html.dang-xem-360 { overflow: hidden; }
+html.dang-xem-360 .bd-khung { visibility: hidden; } /* bản đồ phía sau thôi vẽ, máy dành sức cho cảnh 360° */
+.bd-360 {
+  position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: #111;
+  overscroll-behavior: contain; animation: bd-hien .28s ease-out;
+}
+.bd-360[hidden] { display: none; }
+@keyframes bd-hien { from { opacity: 0; transform: scale(.985); } }
+.bd-360-tren { flex: none; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 6px 10px 6px 16px; background: var(--toi); color: #fff; }
+.bd-360-chu { flex: 1; min-width: 0; }
+.bd-360-ten { display: flex; align-items: center; gap: 8px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bd-360-ten svg { flex: none; width: 20px; height: 20px; color: #ff4d52; }
+.bd-360-phu { margin-top: 1px; padding-left: 28px; font-size: .78rem; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ‹ 1/2 › chuyển cảnh */
+.bd-360-chuyen { flex: none; display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .1); }
+.bd-360-chuyen[hidden] { display: none; }
+.bd-360-chuyen button {
+  width: 36px; height: 36px; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--do); color: #fff; font: 700 1.4rem/1 var(--font-chu);
+}
+.bd-360-chuyen button:hover { background: var(--do-dam); }
+.bd-360-so { min-width: 34px; text-align: center; font: 700 .88rem var(--font-chu); }
+.bd-dong-360 {
+  flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(255, 255, 255, .14); color: #fff; font-size: 1.6rem; line-height: 1;
+}
+.bd-dong-360:hover { background: var(--do); }
+
+.bd-360-canh { position: relative; flex: 1; min-height: 0; }
+.bd-360-canh iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .35s; }
+.bd-360.da-tai iframe { opacity: 1; }
+.bd-360.la-anh iframe { visibility: hidden; }
+/* Vòng xoay "đang tải" trong lúc Google Maps gửi cảnh về */
+.bd-360-cho {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  color: rgba(255, 255, 255, .75); font-size: .9rem;
+}
+.bd-360-cho span { width: 38px; height: 38px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .2); border-top-color: #fff; animation: bd-quay .9s linear infinite; }
+.bd-360.da-tai .bd-360-cho { display: none; }
+/* Ảnh tư liệu (nơi chưa có 360°) */
+.bd-360-anh { position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 16px 12px; }
+.bd-360-anh[hidden] { display: none; }
+.bd-360-anh img { flex: 1; min-height: 0; max-width: 100%; object-fit: contain; opacity: 0; transition: opacity .35s; }
+.bd-360.da-tai .bd-360-anh img { opacity: 1; }
+.bd-360-anh figcaption { margin-top: 8px; color: rgba(255, 255, 255, .8); font-size: .82rem; text-align: center; }
+
+/* Trang sách lơ lửng trên cảnh 360° (chừa góc trái dưới cho logo Google).
+   Chỉ trôi lên một lần lúc mở rồi đứng yên: hiệu ứng chạy liên tục đè lên cảnh 360° làm máy yếu bị giật. */
+.bd-the-noi {
+  position: absolute; left: 16px; bottom: 44px; width: 300px; max-width: calc(100% - 32px);
+  padding: 10px 12px 12px; border-radius: 14px; background: #fff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .4); animation: bd-troi-len .45s .15s ease-out both;
+}
+.bd-the-noi[hidden] { display: none; }
+@keyframes bd-troi-len { from { opacity: 0; transform: translateY(16px); } }
+.bd-the-noi-dau {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--do);
+  font: 700 .74rem var(--font-chu); text-transform: uppercase; letter-spacing: .05em;
+}
+.bd-the-noi-dau span { display: inline-flex; align-items: center; gap: 6px; }
+.bd-the-noi-dau svg { width: 16px; height: 16px; }
+.bd-thu-gon { position: relative; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--nen-phu); cursor: pointer; }
+.bd-thu-gon::before { /* dấu – khi đang mở, dấu + khi thu gọn */
+  content: ""; position: absolute; left: 9px; right: 9px; top: 14px; height: 2px; border-radius: 1px; background: var(--chu);
+  box-shadow: none;
+}
+.bd-the-noi.thu-gon .bd-thu-gon::after {
+  content: ""; position: absolute; top: 9px; bottom: 9px; left: 14px; width: 2px; border-radius: 1px; background: var(--chu);
+}
+.bd-the-noi-than { display: grid; gap: 10px; margin-top: 8px; }
+.bd-the-noi.thu-gon .bd-the-noi-than { display: none; }
+.bd-the-noi .nut { justify-content: center; padding: 9px 14px; font-size: .88rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-co.co-360::before, .bd-the-noi, .bd-vi-tri.dang-tim svg, .bd-360 { animation: none; }
+  .bd-the, .bd-360-canh iframe, .bd-360-anh img { transition: none; }
+}
+
+/* Máy tính: thẻ địa danh nằm dọc bên trái, dưới thanh lọc */
+@media (min-width: 861px) {
+  .bd-loc { max-width: calc(100% - 200px); }
+  .bd-the {
+    left: 16px; right: auto; top: 64px; bottom: 16px; width: 380px; max-height: none;
+    padding: 24px 20px; border-radius: var(--bo-goc); transform: translateX(calc(-100% - 24px));
+  }
+  .bd-the::before { display: none; }
+  .bd-360.la-anh .bd-360-anh { padding-left: 332px; } /* ảnh tư liệu nằm bên phải trang sách nổi */
+}
+
+/* Điện thoại */
+@media (max-width: 860px) {
+  .bd-nen { top: 60px; }
+  .bd-bao { left: 12px; transform: none; max-width: calc(100% - 84px); }
+}
+@media (max-width: 600px) {
+  .bd-360-tren { padding-left: 12px; gap: 8px; }
+  .bd-360-phu { padding-left: 0; }
+  .bd-360-chuyen button { width: 32px; height: 32px; }
+  .bd-the-noi { left: 12px; bottom: 40px; width: 230px; padding: 8px 10px 10px; }
+  .bd-the-noi .nut { display: none; } /* bấm thẳng vào trang sách để mở, đỡ che cảnh */
+  .bd-360.la-anh .bd-360-anh { padding-bottom: 100px; } /* chừa chỗ cho trang sách thu gọn, dòng nguồn ảnh không bị che */
+}
