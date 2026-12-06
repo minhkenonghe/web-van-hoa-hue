@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Danh sách trang cho Google. Thêm trang mới thì thêm một khối <url> -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://minhkenonghe.github.io/web-van-hoa-hue/</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://minhkenonghe.github.io/web-van-hoa-hue/gioi-thieu.html</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://minhkenonghe.github.io/web-van-hoa-hue/ban-do.html</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://minhkenonghe.github.io/web-van-hoa-hue/nhat-ky.html</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://minhkenonghe.github.io/web-van-hoa-hue/bai-tap.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://minhkenonghe.github.io/</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://minhkenonghe.github.io/gioi-thieu.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://minhkenonghe.github.io/ban-do.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://minhkenonghe.github.io/nhat-ky.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://minhkenonghe.github.io/bai-tap.html</loc><lastmod>2026-12-06</lastmod></url>
 </urlset>
