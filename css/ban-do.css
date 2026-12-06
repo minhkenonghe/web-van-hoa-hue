@@ -134,6 +134,35 @@ body.trang-ban-do { height: 100vh; height: 100dvh; display: flex; flex-direction
   background: rgba(28, 28, 28, .8); color: #fff; font: 600 .72rem var(--font-chu);
 }
 
+/* ----- Trang sách của bài (ảnh từ PDF booklet), bấm vào mở booklet đúng trang ----- */
+.bd-trang-bai {
+  display: grid; gap: 8px; justify-items: start; width: 100%;
+  padding: 0; border: 0; background: none; text-align: left; cursor: zoom-in; font: inherit; color: inherit;
+}
+.bd-trang-bai-anh {
+  position: relative; display: block; width: min(100%, 260px); aspect-ratio: 900 / 1278;
+  border-radius: 4px; overflow: hidden; background: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .18), 0 0 0 1px var(--vien);
+  transition: transform .2s, box-shadow .2s;
+}
+.bd-trang-bai-anh img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bd-trang-bai-anh::after { /* bóng gáy sách bên trái */
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 14px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .14), transparent);
+}
+.bd-trang-bai:hover .bd-trang-bai-anh { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, .22), 0 0 0 1px var(--do); }
+.bd-trang-bai:focus-visible { outline: 3px solid var(--do); outline-offset: 3px; border-radius: 6px; }
+.bd-trang-bai-chu { display: grid; gap: 1px; line-height: 1.35; }
+.bd-trang-bai-chu small { color: var(--do); font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.bd-trang-bai-chu b { font-size: .95rem; font-weight: 700; }
+.bd-the h2 + .bd-trang-bai, .bd-the p + .bd-trang-bai { margin-top: 6px; }
+
+/* Trên cảnh 360°: trang sách thu nhỏ, chữ nằm bên phải cho đỡ che cảnh */
+.bd-the-noi .bd-trang-bai { grid-template-columns: 96px 1fr; align-items: center; gap: 12px; }
+.bd-the-noi .bd-trang-bai-anh { width: 96px; }
+.bd-the-noi .bd-trang-goi-y { display: none; }
+.bd-the-noi .bd-trang-bai-chu::after { content: "Bấm để đọc →"; margin-top: 4px; color: var(--chu-nhat); font-size: .78rem; font-weight: 600; }
+
 /* ----- Thông báo nhỏ (định vị) ----- */
 .bd-bao {
   position: absolute; z-index: 15; left: 50%; bottom: 20px; transform: translateX(-50%);
@@ -248,6 +277,10 @@ html.dang-xem-360 .bd-khung { visibility: hidden; } /* bản đồ phía sau th�
   .bd-360-phu { padding-left: 0; }
   .bd-360-chuyen button { width: 32px; height: 32px; }
   .bd-the-noi { left: 12px; bottom: 40px; width: 230px; padding: 8px 10px 10px; }
+  .bd-the-noi .bd-trang-bai { grid-template-columns: 64px 1fr; gap: 10px; }
+  .bd-the-noi .bd-trang-bai-anh { width: 64px; }
+  .bd-the-noi .bd-trang-bai-chu b { font-size: .86rem; }
+  .bd-the .bd-trang-bai-anh { width: min(100%, 220px); }
   .bd-the-noi .nut { display: none; } /* bấm thẳng vào trang sách để mở, đỡ che cảnh */
   .bd-360.la-anh .bd-360-anh { padding-bottom: 100px; } /* chừa chỗ cho trang sách thu gọn, dòng nguồn ảnh không bị che */
 }

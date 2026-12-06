@@ -288,9 +288,11 @@
     sangBai(laDienThoai() && cuoiHang ? 0 : viTriTruot + 1);
   }
 
-  // Được tự chạy khi: không rê chuột/chạm, không mở bài, khung đang nằm trong màn hình, tab đang mở
+  // Được tự chạy khi: không rê chuột/chạm, không mở bài, khung đang nằm trong màn hình, tab đang mở,
+  // và không đang đọc booklet (thanh trượt chạy ngầm phía sau làm lật trang trên điện thoại bị khựng)
+  const dangDocSach = () => document.documentElement.classList.contains("dang-doc-sach");
   const duocChay = () => !giamChuyenDong && !dangRe && !dangMo && dangThay && !document.hidden
-    && N > (laDienThoai() ? 1 : SO_HIEN);
+    && !dangDocSach() && N > (laDienThoai() ? 1 : SO_HIEN);
   function chayLai() { // hẹn 3 giây nữa sang bài kế; gọi lại mỗi khi có gì thay đổi
     clearTimeout(henGio);
     const chay = duocChay();
@@ -323,6 +325,8 @@
     }
   }
   document.addEventListener("visibilitychange", chayLai);
+  window.addEventListener("mo-sach", chayLai);   // js/flipbook.js báo mở / đóng booklet
+  window.addEventListener("dong-sach", chayLai);
   // Xoay ngang/dọc điện thoại hoặc kéo cửa sổ qua lại giữa 2 kiểu: đưa thanh trượt về bài đầu
   window.addEventListener("resize", () => {
     if (laDienThoai() === cheDo) { if (!cheDo) datDoc(viTriTruot, false); return; }

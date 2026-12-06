@@ -125,6 +125,74 @@
 .trang .muc button { text-align: left; color: var(--chu); }
 .trang .muc button:hover { color: var(--do); text-decoration: underline; }
 
+/* ===== Điện thoại, máy tính bảng: bộ lật trang tự viết (js/lat-trang.js) ===== */
+.fb { height: 100vh; height: 100dvh; bottom: auto; } /* iPhone: vừa đúng phần màn hình đang thấy */
+.fb.lt-bat .fb-than { padding: 0; }
+.fb.lt-bat .fb-san { position: absolute; inset: 0; width: auto; transform: none; transition: opacity .3s; }
+.fb.lt-bat #fb-phong-to { display: inline-flex; }
+
+/* Khi đang đọc thì ẩn trang web phía sau cho máy đỡ phải vẽ */
+html.dang-doc-sach body > *:not(.fb) { visibility: hidden; }
+
+.lt {
+  position: absolute; inset: 0; overflow: hidden;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.lt-zoom { position: absolute; inset: 0; transform-origin: 0 0; }
+.lt.dang-zoom .lt-zoom { will-change: transform; }
+.lt.da-zoom { cursor: grab; }
+
+.lt-san { position: absolute; background: #fff; box-shadow: 0 14px 36px rgba(0, 0, 0, .45); }
+/* Mép các trang còn lại, như sách thật */
+.lt-san.con-sau::after {
+  content: ""; position: absolute; top: 3px; bottom: 3px; right: -5px; width: 5px; border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(90deg, #cfcfcf 0 1px, #f2f2f2 1px 2px);
+}
+.lt-trang { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background: #fff; }
+.lt-duoi { z-index: 1; }
+.lt-tren { z-index: 2; background: none; }
+.lt-tren .lt-ruot { background: #fff; } /* nền trắng đi theo phần trang còn phẳng, không che trang dưới */
+.lt-lop { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 3; visibility: hidden; pointer-events: none; }
+.lt-mat-na { position: absolute; left: 0; top: 0; width: var(--L); height: var(--L); overflow: hidden; transform-origin: 0 0; }
+.lt-ruot { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform-origin: 0 0; }
+.lt-anh, .lt-net {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  pointer-events: none; -webkit-user-drag: none;
+}
+.lt-net { opacity: 0; transition: opacity .25s; }
+.lt-net.hien { opacity: 1; }
+/* Bóng gáy sách ở mép trái trang */
+.lt-tren .lt-ruot::after, .lt-duoi::after {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7%; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .15), rgba(0, 0, 0, 0));
+}
+/* Mặt sau tờ giấy đang gấp */
+.lt-mat-sau {
+  position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); overflow: hidden; transform-origin: 0 0;
+  background: linear-gradient(90deg, #f1eee8, #fbfaf7 60%, #f4f2ed);
+  box-shadow: 0 0 22px rgba(0, 0, 0, .28);
+}
+/* Dải bóng dọc theo đường gấp */
+.lt-bong {
+  position: absolute; left: 0; top: 0; width: calc(var(--w) * .5); height: var(--L);
+  transform-origin: 0 0; pointer-events: none; opacity: 0;
+}
+.lt-bong-duoi { background: linear-gradient(90deg, rgba(0, 0, 0, .42), rgba(0, 0, 0, .14) 30%, rgba(0, 0, 0, 0)); }
+.lt-bong-lat { opacity: 1; background: linear-gradient(90deg, rgba(0, 0, 0, .16), rgba(0, 0, 0, .03) 35%, rgba(255, 255, 255, .5) 65%, rgba(0, 0, 0, .06)); }
+
+/* Chỉ các lớp lật trang được đưa lên GPU sẵn; lúc phóng to thì tắt để chữ được vẽ lại cho nét */
+.lt-mat-na, .lt-ruot, .lt-mat-sau, .lt-bong, .lt-lop { will-change: transform; }
+.lt.dang-zoom .lt-mat-na, .lt.dang-zoom .lt-ruot, .lt.dang-zoom .lt-mat-sau, .lt.dang-zoom .lt-bong, .lt.dang-zoom .lt-lop,
+.lt.da-zoom .lt-mat-na, .lt.da-zoom .lt-ruot, .lt.da-zoom .lt-mat-sau, .lt.da-zoom .lt-bong, .lt.da-zoom .lt-lop { will-change: auto; }
+
+@media (max-width: 480px) {
+  .fb-tren { padding: 10px 12px; }
+  .fb-duoi { gap: 4px; padding: 8px 8px 12px; }
+  .fb-nut { padding: 0 10px; font-size: .84rem; }
+  .fb-so-trang { min-width: 0; padding: 0 4px; font-size: .82rem; white-space: nowrap; }
+}
+
 @media (max-width: 700px) {
   .fb-than { padding: 4px 8px; }
   .fb-mui { display: none; }

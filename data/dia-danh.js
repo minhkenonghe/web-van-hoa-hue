@@ -7,8 +7,9 @@
    - chuDe:  chủ đề bài học gắn với nơi này (có thể để trống "")
    - diaChi: địa chỉ hiện trong thẻ
    - mang:   "ls" lịch sử · "vh" văn hóa · "dl" địa lý
-   - sach, bai: bài trong booklet có địa danh này. Thẻ thông tin chính là 2 trang sách của bài đó
-                (sach "vhls" là cuốn 1, "dlkt" là cuốn 2). Chưa có slide thì để bai: "".
+   - sach, bai: bài trong booklet có địa danh này (mã bài xem js/books.js). Thẻ thông tin hiện
+                trang sách của bài đó, bấm vào thì mở booklet đúng trang
+                (sach "vhls" là cuốn 1, "dlkt" là cuốn 2). Chưa gắn bài thì để bai: "".
    - toaDo:  [vĩ độ, kinh độ], lấy đúng ghim của địa danh trên Google Maps.
    - xem360: danh sách cảnh 360° (bấm ‹ › để chuyển cảnh). Mỗi cảnh: { ten: "tên chỗ đứng", nhung: '<iframe ...>' }
        Cách lấy mã nhúng: Google Maps trên máy tính → mở ảnh 360° → xoay tới góc đẹp nhất →
@@ -19,7 +20,7 @@
              Chỉ dùng ảnh nhóm tự chụp hoặc ảnh có giấy phép cho dùng lại, ghi rõ nguồn.
              Không tải ảnh từ Google Maps về đưa lên web.
 
-   CẦN KIỂM TRA: mã bài (bai) chờ slide. Tọa độ lấy theo ghim Google Maps
+   Mã bài gắn ngày 6/12/2026 theo 2 file PDF booklet. Tọa độ lấy theo ghim Google Maps
    ngày 3/12/2026, có nơi lệch khá xa tọa độ trong danh sách cũ (Điện Hòn Chén, làng Sình, cầu ngói).
 */
 
@@ -30,7 +31,7 @@ window.DIA_DANH = [
     chuDe: "Nguyễn Tri Phương (1800–1873)",
     diaChi: "Làng Đường Long, phường Phong Dinh, thị xã Phong Điền, TP. Huế",
     mang: "ls",                          // xếp tạm
-    sach: "vhls", bai: "",               // chờ slide
+    sach: "vhls", bai: "ls-01",          // cuốn 1, trang 4
     // Ghim đặt ở nhà thờ "Trung Hiếu tam công trung liệt" (chỗ có ảnh 360°).
     // Lăng tẩm Nguyễn Tri Phương cách đó khoảng 1,2 km, ghim Google Maps: [16.6728623, 107.3743861]
     toaDo: [16.6656166, 107.3836109],
@@ -45,7 +46,7 @@ window.DIA_DANH = [
     chuDe: "Sự tích \"Trả lại chén ngọc\"",
     diaChi: "Núi Ngọc Trản, làng Hải Cát, phường Kim Long, TP. Huế",
     mang: "vh",
-    sach: "vhls", bai: "",
+    sach: "vhls", bai: "vh-01",          // cuốn 1, trang 9: nguồn gốc tên Hòn Chén
     toaDo: [16.4219292, 107.5629688],
     xem360: [],                          // Google Maps chưa có ảnh 360° nào ở đây
     // Ảnh tư liệu có giấy phép cho dùng lại (tải ngày 3/12/2026, đã nén). Trang gốc của từng ảnh:
@@ -76,7 +77,7 @@ window.DIA_DANH = [
     chuDe: "Vua Minh Mạng (1791–1841)",
     diaChi: "Núi Cẩm Kê, ấp An Bằng, phường Kim Long, TP. Huế",
     mang: "vh",
-    sach: "vhls", bai: "",
+    sach: "vhls", bai: "vh-03",          // cuốn 1, trang 11
     toaDo: [16.3875386, 107.5702467],
     xem360: [
       { ten: "Sân bên trong khu lăng",
@@ -91,7 +92,7 @@ window.DIA_DANH = [
     chuDe: "Tranh dân gian làng Sình",
     diaChi: "Làng Lại Ân, phường Dương Nỗ, TP. Huế",
     mang: "vh",
-    sach: "vhls", bai: "",
+    sach: "vhls", bai: "vh-02",          // cuốn 1, trang 10
     // Ghim đặt ở nhà nghệ nhân Kỳ Hữu Phước ("Tranh làng Sình - nghệ nhân Kỳ Hữu Phước" trên Google Maps)
     toaDo: [16.5225155, 107.5762058],
     xem360: [
@@ -105,7 +106,7 @@ window.DIA_DANH = [
     chuDe: "",
     diaChi: "Làng Thanh Thủy Chánh, xã Thủy Thanh, thị xã Hương Thủy, TP. Huế",
     mang: "dl",
-    sach: "dlkt", bai: "",
+    sach: "dlkt", bai: "dl-03",          // cuốn 2, trang 6
     toaDo: [16.4667294, 107.6426918],
     xem360: [
       { ten: "Lối vào đầu cầu",
@@ -118,7 +119,7 @@ window.DIA_DANH = [
     chuDe: "Sông Hương",
     diaChi: "Đoạn sông Hương cạnh cầu Tràng Tiền (đường Lê Lợi – Trần Hưng Đạo), trung tâm TP. Huế",
     mang: "dl",
-    sach: "dlkt", bai: "",
+    sach: "dlkt", bai: "dl-01",          // cuốn 2, trang 4
     toaDo: [16.46911, 107.5886005],     // ghim "Cầu Trường Tiền" trên Google Maps
     xem360: [
       { ten: "Nhìn từ trên cao xuống dòng sông",

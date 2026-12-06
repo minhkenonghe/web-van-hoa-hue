@@ -274,7 +274,7 @@
     return { sach, idSach: c.sach, i, bai: sach.bai[i] };
   }
 
-  // 2 trang sách nằm cạnh nhau: ảnh xuất từ Canva nếu đã có, chưa có thì vẽ trang mẫu.
+  // Trang sách của bài (mỗi bài 1 trang, ảnh lấy từ PDF booklet). Bấm vào là mở booklet đúng trang đó.
   // Chưa gắn bài nào (bai: "") thì vẽ 2 trang chờ, ghi "slide đang cập nhật".
   function trangSach(c) {
     const tt = thongTinBai(c);
@@ -285,20 +285,12 @@
           <span class="bd-trang-goi-y">Slide bài học đang cập nhật</span>
         </div>`;
     }
-    // Mỗi bài 1 trang; lấy 2 trang nằm cạnh nhau khi mở sách (trang lẻ bên trái, chẵn bên phải)
-    const t = tt.bai.trang;
-    const doi = t % 2 ? [t, t + 1] : [t - 1, t];
-    let hai;
-    if (tt.sach.soTrangAnh) {
-      const file = (n) => `assets/booklet/${tt.idSach}/${String(n + 1).padStart(2, "0")}.jpg`;
-      hai = doi.map((n) => `<img src="${file(n)}" alt="${esc(tt.sach.cuon)}, trang ${n}" loading="lazy">`).join("");
-    } else {
-      hai = `
-        <span class="bd-trang-mau"><b>${esc(TEN_MANG[c.mang])}</b><i>${esc(tt.bai.ten)}</i><span class="o"></span><span class="dong"></span><span class="dong ngan"></span></span>
-        <span class="bd-trang-mau"><i>Phiếu nhiệm vụ khám phá</i><span class="dong"></span><span class="dong"></span><span class="dong"></span><span class="dong ngan"></span></span>`;
-    }
-    return `<button type="button" class="bd-trang-doi" data-bd-sach="${esc(c.id)}" aria-label="Mở sách tới ${esc(tt.bai.ten)}">
-        ${hai}<span class="bd-trang-goi-y">Bấm để mở sách</span></button>`;
+    const t = tt.bai.trang; // số in trên trang = số thứ tự ảnh (ảnh 01.jpg là bìa)
+    const file = `assets/booklet/${tt.idSach}/${String(t + 1).padStart(2, "0")}.jpg`;
+    return `<button type="button" class="bd-trang-bai" data-bd-sach="${esc(c.id)}" aria-label="Đọc bài ${esc(tt.bai.ten)} trong booklet">
+        <span class="bd-trang-bai-anh"><img src="${file}" alt="${esc(tt.sach.cuon)}, trang ${t}: ${esc(tt.bai.ten)}" width="900" height="1278" loading="lazy"><span class="bd-trang-goi-y">Bấm để đọc</span></span>
+        <span class="bd-trang-bai-chu"><small>${esc(tt.sach.cuon)} · Trang ${t}</small><b>${esc(tt.bai.ten)}</b></span>
+      </button>`;
   }
 
   /* ---------- Thẻ địa danh ---------- */
@@ -338,7 +330,7 @@
       ${trangSach(c)}
       <div class="bd-hang-nut">
         ${nutXem(c)}
-        ${tt ? `<button type="button" class="nut nut-vien" data-bd-sach="${esc(c.id)}">Mở trong sách</button>` : ""}
+        ${tt ? `<button type="button" class="nut nut-vien" data-bd-sach="${esc(c.id)}">Đọc trong booklet</button>` : ""}
       </div>
       ${c.canh.length ? "" : '<p class="bd-ghi">Ảnh tư liệu của nơi này đang cập nhật.</p>'}
       ${c.nk.length ? `<h3 class="bd-tieu-de-nho">Nhật ký tại đây (${c.nk.length})</h3><div class="bd-thu">${c.nk.map(bucThu).join("")}</div>` : ""}`;
@@ -471,7 +463,7 @@
       </div>
       <div class="bd-the-noi-than">
         ${trang}
-        ${thongTinBai(c) ? `<button type="button" class="nut nut-chinh" data-bd-sach="${esc(c.id)}">Mở trong sách</button>` : ""}
+        ${thongTinBai(c) ? `<button type="button" class="nut nut-chinh" data-bd-sach="${esc(c.id)}">Đọc trong booklet</button>` : ""}
       </div>`;
 
     khung360.hidden = false;

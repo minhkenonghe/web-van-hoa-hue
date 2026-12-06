@@ -9,7 +9,7 @@
   if (!khung) return;
 
   const LEAFLET = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
-  const PHIEN_BAN = "54"; // trùng số ?v= của trang để lấy đúng file dữ liệu mới
+  const PHIEN_BAN = "55"; // trùng số ?v= của trang để lấy đúng file dữ liệu mới
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
