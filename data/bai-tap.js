@@ -8,7 +8,7 @@
   - Đúng sai: "dan" là đoạn dẫn, "y" là 4 ý; mỗi ý có "noi" (nhận định) và "dung" (true = Đúng, false = Sai).
   - "trang" là số trang trong booklet có thông tin đó, hiện ra sau khi nộp bài để học sinh xem lại.
 
-  Lưu ý: cuốn 2 thiếu nội dung trang 10, 11, 12 (bản PDF bị trống), nên phần kinh tế mới có câu hỏi ở trang 9.
+  Lưu ý: booklet thay bản hoàn chỉnh ngày 8/12/2026, các câu vẫn khớp. Trang 10, 11, 12 cuốn 2 (kinh tế) đã có nội dung nhưng chưa có câu hỏi.
 */
 
 window.BAI_TAP = [
@@ -17,7 +17,7 @@ window.BAI_TAP = [
     id: "vhls-1", sach: "vhls", so: 1,
     tracNghiem: [
       { trang: 4, hoi: "Nguyễn Tri Phương quê ở đâu?",
-        chon: ["Làng Đường Long, Phong Điền", "Làng Thanh Hương, Hương Trà", "Làng Lại Ân (làng Sình)", "Làng Thanh Thủy Chánh"], dung: 0 },
+        chon: ["Làng Đường Long, Phong Điền", "Làng Thanh Lương, Hương Trà", "Làng Lại Ân (làng Sình)", "Làng Thanh Thủy Chánh"], dung: 0 },
       { trang: 4, hoi: "Năm 1858, Nguyễn Tri Phương tổ chức phòng thủ chống Pháp ở đâu?",
         chon: ["Gia Định", "Hà Nội", "Đà Nẵng", "Huế"], dung: 2 },
       { trang: 5, hoi: "Đặng Huy Trứ được xem là ông tổ của nghề nào ở Việt Nam?",
@@ -120,8 +120,8 @@ window.BAI_TAP = [
         chon: ["Chân đồi Thiên Mụ", "Ngã ba sông Hương và sông Bồ", "Ngã ba Bằng Lãng", "Cửa Thuận An"], dung: 2 },
       { trang: 4, hoi: "Sông Hương đổ ra đâu?",
         chon: ["Thẳng ra biển Đông", "Phá Tam Giang", "Sông Bồ", "Vịnh Chân Mây"], dung: 1 },
-      { trang: 5, hoi: "Cầu Trường Tiền do ai thiết kế và thi công?",
-        chon: ["Bà Trần Thị Đạo", "Triều đình nhà Nguyễn", "Một công ty Nhật Bản", "Hãng Eiffel (Pháp)"], dung: 3 },
+      { trang: 5, hoi: "Cầu Trường Tiền rộng bao nhiêu?",
+        chon: ["4,5 mét", "5,4 mét", "8,6 mét", "6,2 mét"], dung: 3 },
       { trang: 5, hoi: "Vì sao cầu có tên Trường Tiền?",
         chon: ["Cầu được xây bằng rất nhiều tiền", "Gần chân cầu phía bờ Bắc từng có xưởng đúc tiền của triều Nguyễn", "Cầu nối với chợ Đông Ba buôn bán tấp nập", "Đó là tên vị quan cho xây cầu"], dung: 1 },
       { trang: 6, hoi: "Cầu ngói Thanh Toàn được xây năm nào?",
@@ -135,7 +135,7 @@ window.BAI_TAP = [
       { trang: 7, hoi: "Dải đầm phá lớn nhất Đông Nam Á ở Huế là:",
         chon: ["Đầm Lập An", "Vịnh Chân Mây", "Hồ Truồi", "Phá Tam Giang"], dung: 3 },
       { trang: 9, hoi: "Theo booklet, dân số Huế khoảng bao nhiêu?",
-        chon: ["626,5 nghìn người", "1,19 triệu người", "2,5 triệu người", "680 nghìn người"], dung: 1 },
+        chon: ["650 nghìn người", "1,19 triệu người", "2,5 triệu người", "880 nghìn người"], dung: 1 },
       { trang: 9, hoi: "Huế ưu tiên phát triển mô hình đô thị di sản như thế nào?",
         chon: ["“Xanh – thông minh – giàu bản sắc”", "“Công nghiệp – hiện đại – quy mô lớn”", "“Cảng biển – thương mại – tài chính”", "“Nông thôn – sinh thái – khép kín”"], dung: 0 }
     ],
@@ -149,7 +149,7 @@ window.BAI_TAP = [
           { noi: "Sông Hương chỉ có một nhánh bắt nguồn từ núi rừng phía tây.", dung: false }
         ] },
       { trang: 9,
-        dan: "Huế có lực lượng lao động khoảng 626,5 nghìn người, mạnh về giáo dục – y tế. Hạ tầng gồm cảng Chân Mây, sân bay Phú Bài, cao tốc Bắc – Nam và các khu công nghiệp.",
+        dan: "Huế có lực lượng lao động hơn 650 nghìn người, mạnh về giáo dục – y tế. Hạ tầng gồm cảng Chân Mây, sân bay Phú Bài, cao tốc Bắc – Nam và các khu công nghiệp.",
         y: [
           { noi: "Tỉ lệ đô thị hóa của Huế trên 68%.", dung: true },
           { noi: "Huế đã đủ nhân lực kỹ thuật cao.", dung: false },
@@ -176,14 +176,14 @@ window.BAI_TAP = [
       { trang: 5, hoi: "Cầu Trường Tiền mang phong cách kiến trúc nào?",
         chon: ["Baroque", "Gothic", "Cổ điển Á Đông", "Hiện đại"], dung: 1 },
       { trang: 6, hoi: "Cầu ngói Thanh Toàn nằm ở làng nào?",
-        chon: ["Lại Ân", "Đường Long", "Thanh Thủy Chánh", "Thanh Hương"], dung: 2 },
+        chon: ["Lại Ân", "Đường Long", "Thanh Thủy Chánh", "Thanh Lương"], dung: 2 },
       { trang: 6, hoi: "Ai đã dày công xây dựng cầu ngói Thanh Toàn?",
-        chon: ["Đạm Phương Nữ Sử", "Vua Minh Mạng", "Hãng Eiffel", "Bà Trần Thị Đạo"], dung: 3 },
+        chon: ["Đạm Phương Nữ Sử", "Vua Minh Mạng", "Vua Thành Thái", "Bà Trần Thị Đạo"], dung: 3 },
       { trang: 7, hoi: "Ngoài biển Đông, Huế còn giáp với quốc gia nào?",
         chon: ["Lào", "Campuchia", "Thái Lan", "Trung Quốc"], dung: 0 },
       { trang: 7, hoi: "Cảng nước sâu của Huế được nhắc tới trong booklet là:",
         chon: ["Cảng Cam Ranh", "Cảng Chân Mây", "Cảng Hải Phòng", "Cảng Dung Quất"], dung: 1 },
-      { trang: 7, hoi: "Loài thú được gọi là “kỳ lân châu Á”, phát hiện ở vùng rừng núi phía tây Huế, là:",
+      { trang: 7, hoi: "Loài thú quý hiếm nào được gọi là “kỳ lân châu Á”?",
         chon: ["Hổ Đông Dương", "Bò tót", "Sao la", "Voọc chà vá"], dung: 2 },
       { trang: 9, hoi: "Sân bay của Huế được nhắc tới trong booklet là:",
         chon: ["Sân bay Đà Nẵng", "Sân bay Chu Lai", "Sân bay Đồng Hới", "Sân bay Phú Bài"], dung: 3 }
