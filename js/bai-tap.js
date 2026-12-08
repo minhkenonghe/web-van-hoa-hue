@@ -37,7 +37,7 @@
         </a>`).join("");
       return `
         <article class="bt-nhom">
-          <img class="bt-bia" src="assets/booklet/${esc(id)}/bia.jpg" alt="Bìa ${esc(tenSach(id))}" width="450" height="639" loading="lazy">
+          <img class="bt-bia" src="assets/booklet/${esc(id)}/bia.jpg?v=2" alt="Bìa ${esc(tenSach(id))}" width="450" height="639" loading="lazy">
           <div class="bt-nhom-chu">
             <span class="bt-nhan">${esc(s.cuon || "")}</span>
             <h2>${esc(s.ten || id)}</h2>
