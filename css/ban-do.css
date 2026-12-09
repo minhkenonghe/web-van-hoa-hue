@@ -57,6 +57,16 @@ body.trang-ban-do { height: 100vh; height: 100dvh; display: flex; flex-direction
 .bd-vi-tri svg { width: 22px; height: 22px; }
 .bd-vi-tri:hover { color: var(--do); }
 .bd-vi-tri.dang-tim svg { color: var(--do); animation: bd-quay 1.2s linear infinite; }
+/* Nút la bàn: kim đỏ chỉ hướng Bắc, chỉ hiện khi bản đồ đang xoay */
+.bd-la-ban {
+  display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px;
+  border: 0; border-radius: 50%; background: #fff; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25); transition: opacity .2s, transform .2s;
+}
+.bd-la-ban svg { width: 26px; height: 26px; will-change: transform; }
+.bd-la-ban:hover { box-shadow: 0 0 0 2px var(--do), 0 2px 8px rgba(0, 0, 0, .25); }
+.bd-la-ban.an { opacity: 0; transform: scale(.6); pointer-events: none; }
+#ban-do.dang-xoay, #ban-do.dang-xoay * { cursor: grabbing !important; }
 @keyframes bd-quay { to { transform: rotate(360deg); } }
 .leaflet-touch .leaflet-bar { border: 0; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); overflow: hidden; }
 .leaflet-touch .leaflet-bar a { width: 44px; height: 40px; line-height: 40px; }
@@ -92,8 +102,8 @@ body.trang-ban-do { height: 100vh; height: 100dvh; display: flex; flex-direction
 .bd-the h2 + .bd-trang-doi { margin-top: 10px; }
 .bd-the .bd-trang-doi { max-width: 340px; }
 .bd-hang-nut { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.bd-hang-nut .nut { flex: 1 1 140px; justify-content: center; }
-.bd-hang-nut .nut small { font-size: .78em; font-weight: 600; opacity: .85; }
+.bd-hang-nut .nut { flex: 1 1 140px; justify-content: center; padding-inline: 14px; white-space: nowrap; }
+.bd-hang-nut .nut small { margin-left: -3px; font-size: .78em; font-weight: 600; opacity: .85; }
 .bd-ghi { margin-top: 10px; font-size: .88rem; color: var(--chu-nhat); }
 .bd-tieu-de-nho { margin: 24px 0 10px; font-size: .95rem; color: var(--tim); }
 
@@ -223,6 +233,12 @@ html.dang-xem-360 .bd-khung { visibility: hidden; } /* bản đồ phía sau th�
 .bd-360-anh img { flex: 1; min-height: 0; max-width: 100%; object-fit: contain; opacity: 0; transition: opacity .35s; }
 .bd-360.da-tai .bd-360-anh img { opacity: 1; }
 .bd-360-anh figcaption { margin-top: 8px; color: rgba(255, 255, 255, .8); font-size: .82rem; text-align: center; }
+/* Video YouTube: khung 16:9 vừa màn hình, chữ ghi tên và nguồn bên dưới */
+.bd-360-video { position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 16px 88px; } /* chừa chỗ dưới cho trang sách thu gọn, khỏi che nút phát */
+.bd-360-video[hidden] { display: none; }
+.bd-video-khung { width: 100%; max-width: min(1100px, calc((100dvh - 215px) * 16 / 9)); aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
+.bd-360 .bd-360-canh .bd-video-khung iframe { position: static; display: block; width: 100%; height: 100%; opacity: 1; visibility: visible; }
+.bd-360-video figcaption { max-width: 640px; margin-top: 10px; color: rgba(255, 255, 255, .85); font-size: .86rem; line-height: 1.45; text-align: center; }
 
 /* Trang sách lơ lửng trên cảnh 360° (chừa góc trái dưới cho logo Google).
    Chỉ trôi lên một lần lúc mở rồi đứng yên: hiệu ứng chạy liên tục đè lên cảnh 360° làm máy yếu bị giật. */
@@ -284,3 +300,7 @@ html.dang-xem-360 .bd-khung { visibility: hidden; } /* bản đồ phía sau th�
   .bd-the-noi .nut { display: none; } /* bấm thẳng vào trang sách để mở, đỡ che cảnh */
   .bd-360.la-anh .bd-360-anh { padding-bottom: 100px; } /* chừa chỗ cho trang sách thu gọn, dòng nguồn ảnh không bị che */
 }
+
+/* Bản đồ xoay: cho các ô ảnh nền chồng lên nhau 1px để không lộ đường kẻ mảnh giữa các ô
+   (cách ghép ô mặc định của Leaflet chỉ khít khi bản đồ không xoay) */
+#ban-do .leaflet-tile { mix-blend-mode: normal; width: 257px !important; height: 257px !important; }

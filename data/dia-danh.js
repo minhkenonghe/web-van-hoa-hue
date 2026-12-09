@@ -19,6 +19,8 @@
    - anh:    (tùy chọn) ảnh tư liệu cho nơi chưa có 360°: { src: "assets/images/dia-danh/...jpg", moTa: "...", nguon: "..." }
              Chỉ dùng ảnh nhóm tự chụp hoặc ảnh có giấy phép cho dùng lại, ghi rõ nguồn.
              Không tải ảnh từ Google Maps về đưa lên web.
+   - video:  (tùy chọn) video YouTube: { youtube: "mã 11 ký tự sau watch?v=", ten: "...", nguon: "tên kênh" }
+             Ưu tiên kênh chính thống (đài truyền hình, Trung tâm Bảo tồn Di tích Cố đô Huế). Video chỉ nhúng, không tải về.
 
    Mã bài gắn ngày 6/12/2026 theo 2 file PDF booklet. Tọa độ lấy theo ghim Google Maps
    ngày 3/12/2026, có nơi lệch khá xa tọa độ trong danh sách cũ (Điện Hòn Chén, làng Sình, cầu ngói).
@@ -68,7 +70,18 @@ window.DIA_DANH = [
       { src: "assets/images/dia-danh/hon-chen-06.jpg", moTa: "Tượng hổ đặt trong khám thờ nhỏ",
         nguon: "Ảnh: cyborgwardt, Flickr (CC BY-NC-SA 2.0)" },
       { src: "assets/images/dia-danh/hon-chen-07.jpg", moTa: "Lễ hội Điện Huệ Nam tháng 8 năm 2012",
-        nguon: "Ảnh: Lưu Ly, Wikimedia Commons (phạm vi công cộng)" }
+        nguon: "Ảnh: Lưu Ly, Wikimedia Commons (phạm vi công cộng)" },
+      // 08 commons.wikimedia.org/wiki/File:Le_hoi_2012_Dien_Hon_Chen.jpg (tải ngày 9/12/2026)
+      { src: "assets/images/dia-danh/hon-chen-08.jpg", moTa: "Toàn cảnh núi Ngọc Trản và thuyền về dự lễ hội tháng 8 năm 2012",
+        nguon: "Ảnh: Lưu Ly, Wikimedia Commons (CC BY 3.0)" }
+    ],
+    // Video nhúng từ YouTube (chọn ngày 9/12/2026, đều cho phép nhúng)
+    video: [
+      { youtube: "t2McLI9AsEU", ten: "Phóng sự: Linh thiêng Điện Hòn Chén", nguon: "HUẾ TV" },
+      { youtube: "EJDdM8F05wc", ten: "Trang nghiêm Lễ hội Điện Huệ Nam", nguon: "Trung tâm Bảo tồn Di tích Cố đô Huế" },
+      { youtube: "zHX2Ansisvc", ten: "Đặc sắc Lễ hội Điện Huệ Nam (Tạp chí Văn hóa – Du lịch, 19/4/2026)", nguon: "HUẾ TV" },
+      { youtube: "6CCDD25x8cM", ten: "Rực rỡ sắc màu lễ hội Điện Huệ Nam", nguon: "Báo và Phát thanh, Truyền hình Huế" },
+      { youtube: "m9RY6fQdiqU", ten: "Lễ hội Điện Huệ Nam là Di sản văn hóa phi vật thể quốc gia", nguon: "Báo và Phát thanh, Truyền hình Huế" }
     ]
   },
   {
