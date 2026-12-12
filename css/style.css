@@ -184,7 +184,15 @@ h1, h2, h3 { font-family: var(--font-tieu-de); font-weight: 700; line-height: 1.
   background: rgba(0, 0, 0, .78); color: #fff; font-size: .64rem; font-weight: 600;
 }
 
-.hd-chu { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+/* Bài nhiều ảnh: ghép 3 ảnh như Facebook, 1 ảnh lớn bên trái, 2 ảnh nhỏ bên phải, ô cuối ghi "+12" */
+.hd-ghep { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; background: #fff; }
+.hd-ghep img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.hd-ghep > img:first-child { grid-row: span 2; }
+.hd-ghep-cuoi { position: relative; overflow: hidden; }
+.hd-ghep-cuoi b {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgba(0, 0, 0, .5); color: #fff; font-size: .82rem; font-weight: 700;
+}
 .hd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: var(--chu-nhat); font-size: .75rem; }
 .hd-nhan { color: var(--do); font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
 .hd-nhan::after { content: "·"; margin-left: 6px; color: var(--chu-nhat); }
@@ -223,7 +231,7 @@ h1, h2, h3 { font-family: var(--font-tieu-de); font-weight: 700; line-height: 1.
 /* Rê chuột vào một bài: bài phóng to, ảnh phóng nhẹ (thanh trượt cũng dừng) */
 @media (hover: hover) {
   .hd-muc:hover { transform: scale(1.03); background: var(--nen); box-shadow: 0 10px 28px rgba(0, 0, 0, .14); z-index: 1; }
-  .hd-muc:hover .hd-anh-chinh { transform: scale(1.08); }
+  .hd-muc:hover .hd-anh-chinh, .hd-muc:hover .hd-ghep img { transform: scale(1.08); }
   .hd-muc:hover .hd-ten a { color: var(--do); }
   .hd-muc:hover .hd-xem-them { text-decoration: underline; }
 }
@@ -265,6 +273,8 @@ h1, h2, h3 { font-family: var(--font-tieu-de); font-weight: 700; line-height: 1.
   .hd-phat { width: 54px; height: 54px; }
   .hd-phat svg { width: 25px; height: 25px; margin-left: 3px; }
   .hd-thoi-luong { right: 10px; bottom: 10px; padding: 1px 7px; font-size: .74rem; }
+  .hd-ghep { gap: 3px; }
+  .hd-ghep-cuoi b { font-size: 1.5rem; }
   .hd-mui svg { transform: none; } /* điện thoại: mũi tên trái, phải */
   .hd-bang-chan { padding: 6px 0 0; }
 }
@@ -304,6 +314,30 @@ html.dang-xem-hd { overflow: hidden; }
 }
 .hd-video.da-tai .hd-cho { display: none; }
 @keyframes hd-xoay { to { transform: rotate(360deg); } }
+/* Khung xem bài nhiều ảnh: ảnh lớn (nằm trọn, không cắt), nút ‹ ›, số thứ tự, dải ảnh nhỏ bên dưới */
+.hd-xem-media.la-album { justify-content: stretch; }
+.hd-album { display: flex; flex-direction: column; width: 100%; height: min(calc(100dvh - 48px), 720px); }
+.hd-album-khung { position: relative; flex: 1; min-height: 0; touch-action: pan-y; }
+.hd-album-anh { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.hd-album-anh.hien { animation: hd-hien-anh .25s ease-out; }
+@keyframes hd-hien-anh { from { opacity: .35; } }
+.hd-album-nut {
+  position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(255, 255, 255, .9); color: var(--chu); font-size: 1.7rem; line-height: 1;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .3); transition: background .2s, color .2s;
+}
+.hd-album-nut:hover { background: var(--do); color: #fff; }
+.hd-album-nut.lui { left: 12px; }
+.hd-album-nut.toi { right: 12px; }
+.hd-album-so {
+  position: absolute; left: 12px; top: 12px; padding: 2px 10px; border-radius: 999px;
+  background: rgba(0, 0, 0, .6); color: #fff; font-size: .8rem; font-weight: 600;
+}
+.hd-album-dai { flex: none; display: flex; gap: 6px; padding: 8px; overflow-x: auto; scrollbar-width: thin; background: #0b0b0b; }
+.hd-album-dai button { flex: none; width: 72px; height: 54px; padding: 0; border-radius: 6px; overflow: hidden; opacity: .55; outline: 2px solid transparent; outline-offset: -2px; transition: opacity .2s; }
+.hd-album-dai button:hover { opacity: .9; }
+.hd-album-dai button.dang-xem { opacity: 1; outline-color: var(--do); }
+.hd-album-dai img { width: 100%; height: 100%; object-fit: cover; }
 .hd-du-phong { padding: 10px; color: #ccc; font-size: .85rem; text-decoration: underline; }
 .hd-du-phong:hover { color: #fff; }
 
@@ -327,6 +361,10 @@ html.dang-xem-hd { overflow: hidden; }
   .hd-xem { padding: 0; align-items: stretch; }
   .hd-hop { display: block; width: 100%; max-height: none; border-radius: 0; overflow-y: auto; overscroll-behavior: contain; }
   .hd-xem-media > img { height: auto; max-height: 75vh; max-height: 75dvh; }
+  .hd-album { height: auto; }
+  .hd-album-khung { flex: none; aspect-ratio: 4 / 3; max-height: 65dvh; }
+  .hd-album-nut { width: 38px; height: 38px; font-size: 1.5rem; }
+  .hd-album-dai button { width: 60px; height: 45px; }
   .hd-xem-chu { max-height: none; overflow: visible; padding: 20px 18px 28px; }
   .hd-xem-chu h2 { font-size: 1.3rem; padding-right: 0; }
   .hd-dong { position: fixed; top: 10px; right: 10px; }

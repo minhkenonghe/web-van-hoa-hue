@@ -5,6 +5,8 @@
      Máy tính: luôn thấy 3 bài, cột bài lướt lên từng bài. Điện thoại: thẻ ngang lướt sang trái.
      Rê chuột vào khung (máy tính) hoặc chạm vào thẻ (điện thoại) thì dừng.
    - Bấm một bài → khung xem lớn: ảnh hoặc video kèm toàn bộ chữ của bài.
+   - Bài nhiều ảnh (mục album): thẻ ghép 3 ảnh đầu như Facebook, ô cuối ghi "+12";
+     khung xem có ảnh lớn, nút ‹ ›, vuốt ngang trên điện thoại, phím ← → và dải ảnh nhỏ bên dưới.
      Video chỉ tải khi mở khung, nên trang chủ vẫn nhẹ; ảnh nằm sẵn trong web nên hiện ngay.
    - Đường dẫn mở thẳng một bài: index.html#hd-05
 */
@@ -69,6 +71,16 @@
 
   // Nhãn nhỏ trên thẻ ("Sự kiện", "Thông báo"...). Không ghi thì hiện "Ảnh"/"Video"
   const nhan = (b) => b.nhan || (b.loai === "video" ? "Video" : "Ảnh");
+
+  // Danh sách ảnh của bài nhiều ảnh: 01.jpg, 02.jpg... và ảnh nhỏ cùng tên trong thư mục nho/
+  function anhAlbum(b) {
+    const a = b.album;
+    if (!a || !a.thuMuc || !(a.so > 1)) return [];
+    return Array.from({ length: a.so }, (_, k) => {
+      const ten = String(k + 1).padStart(2, "0") + ".jpg";
+      return { lon: `${a.thuMuc}/${ten}`, nho: `${a.thuMuc}/nho/${ten}` };
+    });
+  }
   // "4/12/2026" → "4 tháng 12, 2026"
   function ngayDep(s) {
     const m = String(s || "").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
@@ -88,15 +100,24 @@
     const moi = dauTien && laMoi(b);
     const t = trichNgan(b, SO_CHU);
     const anTab = banSao ? ' tabindex="-1"' : "";
-    return `
-      <article class="hd-muc${moi ? " la-moi" : ""}${banSao ? " hd-ban-sao" : ""}"${banSao ? ' aria-hidden="true"' : ""}>
-        <div class="hd-anh">
+    const album = anhAlbum(b);
+    // Bài nhiều ảnh: ghép 3 ảnh đầu (1 ảnh lớn bên trái, 2 ảnh nhỏ bên phải), ô cuối ghi số ảnh còn lại
+    const khungAnh = album.length >= 3
+      ? `<div class="hd-anh hd-ghep" role="img" aria-label="${esc(`${album.length} ảnh: ${b.moTaAnh || b.tieuDe}`)}">
+          <img src="${esc(album[0].nho)}" alt="" decoding="async">
+          <img src="${esc(album[1].nho)}" alt="" decoding="async">
+          <span class="hd-ghep-cuoi"><img src="${esc(album[2].nho)}" alt="" decoding="async">${album.length > 3 ? `<b>+${album.length - 3}</b>` : ""}</span>
+        </div>`
+      : `<div class="hd-anh">
           <img class="hd-anh-nen" src="${esc(b.anhNho)}" alt="" aria-hidden="true" decoding="async">
           <img class="hd-anh-chinh" src="${esc(b.anhNho)}" srcset="${esc(b.anhNho)} 640w, ${esc(b.anh)} 1200w"
                sizes="(max-width: 860px) 82vw, 92px" alt="${esc(b.moTaAnh || b.tieuDe)}" decoding="async">
           ${laVideo ? `<span class="hd-phat">${ICON_PHAT}</span>` : ""}
           ${laVideo && b.thoiLuong ? `<span class="hd-thoi-luong">${esc(b.thoiLuong)}</span>` : ""}
-        </div>
+        </div>`;
+    return `
+      <article class="hd-muc${moi ? " la-moi" : ""}${banSao ? " hd-ban-sao" : ""}"${banSao ? ' aria-hidden="true"' : ""}>
+        ${khungAnh}
         <div class="hd-chu">
           <p class="hd-meta">${moi ? '<span class="hd-moi">Mới</span>' : ""}<span class="hd-nhan">${esc(nhan(b))}</span><time>${esc(ngayDep(b.ngay))}</time>${nutRieng(b, anTab)}</p>
           <h3 class="hd-ten"><a href="${esc(b.link)}" data-mo-hd="${esc(b.id)}"${anTab}>${esc(b.tieuDe)}</a></h3>
@@ -115,6 +136,7 @@
   // ---------- Khung xem lớn ----------
   let hop = null, phanMedia = null, phanChu = null, nutDong = null;
   let viTri = 0, dangMo = false, daGhiLichSu = false, oTruoc = null;
+  let dsAnh = [], soAnh = 0; // album của bài đang xem và ảnh đang hiện
 
   function taoKhung() {
     hop = document.createElement("div");
@@ -138,6 +160,10 @@
     hop.addEventListener("click", (e) => {
       const chuyen = e.target.closest("[data-chuyen]");
       if (chuyen) { hienBai(viTri + Number(chuyen.dataset.chuyen)); return; }
+      const nutAnh = e.target.closest("[data-anh]");
+      if (nutAnh) { hienAnh(soAnh + Number(nutAnh.dataset.anh)); return; }
+      const anhNho = e.target.closest("[data-so-anh]");
+      if (anhNho) { hienAnh(Number(anhNho.dataset.soAnh)); return; }
       if (e.target === hop) dongBai(); // bấm ra vùng tối bên ngoài
     });
   }
@@ -147,9 +173,23 @@
     viTri = i;
     const b = ds[i];
     const laVideo = b.loai === "video" && b.video;
+    dsAnh = laVideo ? [] : anhAlbum(b);
+    const laAlbum = dsAnh.length > 1;
 
     // Video: ảnh bìa hiện ngay, khung video tải đè lên trên, tải xong mới hiện
-    phanMedia.innerHTML = laVideo
+    phanMedia.innerHTML = laAlbum
+      ? `<div class="hd-album">
+           <div class="hd-album-khung">
+             <img class="hd-album-anh" src="${esc(dsAnh[0].lon)}" alt="">
+             <button type="button" class="hd-album-nut lui" data-anh="-1" aria-label="Ảnh trước">‹</button>
+             <button type="button" class="hd-album-nut toi" data-anh="1" aria-label="Ảnh sau">›</button>
+             <span class="hd-album-so" aria-live="polite"></span>
+           </div>
+           <div class="hd-album-dai">${dsAnh.map((a, k) =>
+             `<button type="button" data-so-anh="${k}" aria-label="Ảnh ${k + 1}"><img src="${esc(a.nho)}" alt="" loading="lazy" decoding="async"></button>`).join("")}
+           </div>
+         </div>`
+      : laVideo
       ? `<div class="hd-video">
            <img src="${esc(b.anh)}" alt="${esc(b.moTaAnh || b.tieuDe)}">
            <span class="hd-cho" aria-hidden="true"></span>
@@ -161,6 +201,8 @@
     const khungVideo = phanMedia.querySelector(".hd-video");
     if (khungVideo) khungVideo.querySelector("iframe").addEventListener("load", () => khungVideo.classList.add("da-tai"));
     phanMedia.classList.toggle("la-video", !!laVideo);
+    phanMedia.classList.toggle("la-album", laAlbum);
+    if (laAlbum) { soAnh = 0; hienAnh(0); ganVuot(phanMedia.querySelector(".hd-album-khung")); }
 
     const moiHon = ds[i - 1], cuHon = ds[i + 1];
     phanChu.innerHTML = `
@@ -178,6 +220,40 @@
     phanChu.scrollTop = 0;
     hop.querySelector(".hd-hop").scrollTop = 0;
     if (dangMo) history.replaceState(history.state, "", "#" + b.id);
+  }
+
+  // Bài nhiều ảnh: hiện ảnh thứ k (quay vòng), tô ảnh nhỏ đang chọn, tải trước 2 ảnh bên cạnh cho lướt mượt
+  function hienAnh(k) {
+    const n = dsAnh.length;
+    if (!n) return;
+    soAnh = ((k % n) + n) % n;
+    const b = ds[viTri];
+    const img = phanMedia.querySelector(".hd-album-anh");
+    img.src = dsAnh[soAnh].lon;
+    img.alt = soAnh === 0 && b.moTaAnh ? b.moTaAnh : `${b.tieuDe}, ảnh ${soAnh + 1} trên ${n}`;
+    img.classList.remove("hien"); void img.offsetWidth; img.classList.add("hien");
+    phanMedia.querySelector(".hd-album-so").textContent = `${soAnh + 1}/${n}`;
+    phanMedia.querySelectorAll("[data-so-anh]").forEach((nut, i) => {
+      const dang = i === soAnh;
+      nut.classList.toggle("dang-xem", dang);
+      if (dang) nut.setAttribute("aria-current", "true"); else nut.removeAttribute("aria-current");
+      if (dang) {
+        const dai = nut.parentElement; // cuộn dải ảnh nhỏ cho ảnh đang xem nằm giữa
+        dai.scrollTo({ left: nut.offsetLeft - (dai.clientWidth - nut.offsetWidth) / 2, behavior: "smooth" });
+      }
+    });
+    [soAnh + 1, soAnh - 1].forEach((j) => { new Image().src = dsAnh[(j + n) % n].lon; });
+  }
+
+  // Vuốt ngang trên ảnh (điện thoại) để sang ảnh khác; vuốt dọc thì vẫn cuộn trang như thường
+  function ganVuot(el) {
+    if (!el) return;
+    let x0 = 0, y0 = 0;
+    el.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    el.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) hienAnh(soAnh + (dx < 0 ? 1 : -1));
+    }, { passive: true });
   }
 
   // ghiLichSu = true: thêm #hd-.. vào đường dẫn, để nút Quay lại của điện thoại đóng khung
@@ -201,6 +277,7 @@
 
   function anKhung() {
     phanMedia.innerHTML = ""; // dừng video
+    dsAnh = [];
     hop.hidden = true;
     dangMo = false;
     document.documentElement.classList.remove("dang-xem-hd");
@@ -224,8 +301,9 @@
   document.addEventListener("keydown", (e) => {
     if (!dangMo) return;
     if (e.key === "Escape") dongBai();
-    else if (e.key === "ArrowLeft") hienBai(viTri - 1);
-    else if (e.key === "ArrowRight") hienBai(viTri + 1);
+    // Bài nhiều ảnh: phím ← → đổi ảnh; bài thường: đổi bài
+    else if (e.key === "ArrowLeft") dsAnh.length > 1 ? hienAnh(soAnh - 1) : hienBai(viTri - 1);
+    else if (e.key === "ArrowRight") dsAnh.length > 1 ? hienAnh(soAnh + 1) : hienBai(viTri + 1);
   });
 
   // Bấm vào thẻ → mở khung xem ngay tại trang chủ (giữ Ctrl/Cmd thì mở bài Facebook ở tab mới)

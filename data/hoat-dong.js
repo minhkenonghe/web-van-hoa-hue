@@ -14,6 +14,9 @@
    - link:    link bài trên Facebook
    - nut:     (tùy chọn) nút riêng, ví dụ đăng ký. hanCuoi: sau ngày này nút tự ẩn.
    - noiDung: chữ của bài, mỗi đoạn một dòng. Link trong chữ tự bấm được.
+   - album:   (tùy chọn, bài nhiều ảnh) { thuMuc: "assets/images/hoat-dong/hd-06", so: 15 }
+              Ảnh lớn đặt tên 01.jpg, 02.jpg... (rộng 1600px, dưới 300KB), ảnh nhỏ cùng tên trong thư mục con nho/ (rộng 480px).
+              Thẻ trên trang chủ ghép 3 ảnh đầu kiểu Facebook, khung xem lướt được hết các ảnh.
 */
 
 window.FANPAGE = "https://www.facebook.com/profile.php?id=61584367916503";
@@ -104,9 +107,7 @@ Cùng MÌNH KỂ NỚ NGHE góp nhặt những góc nhìn nhỏ, viết tiếp c
     anhNho: "assets/images/hoat-dong/hd-05-nho.jpg",
     moTaAnh: "Poster thông báo mở workshop Hồi Thanh, ngày 12/12/2026, dành cho học sinh THPT Nguyễn Trường Tộ",
     link: "https://www.facebook.com/permalink.php?story_fbid=pfbid02QEmZih34Ubi1MMKeSrUAnuehxZroFuuJm99Q9BUN5XY2JAtNpQKHkPfFuzX6g8Wbl&id=61584367916503",
-    nut: { chu: "Đăng ký tham gia", link: "https://forms.gle/sHCaZfuc2z79H1HFA", hanCuoi: "12/12/2026" },
-    noiDung: `LINK ĐĂNG KÝ THAM GIA WORKSHOP: https://forms.gle/sHCaZfuc2z79H1HFA
-Có những âm thanh đi qua năm tháng, chỉ cần khẽ chạm tai thôi là cả một vùng ký ức bỗng cựa mình thức giấc. Giữa nhịp sống vội vã hôm nay, tụi mình mang về một góc nhỏ bình yên để gói ghém lại những thanh âm mộc mạc nhất của tuổi thơ cố đô - nơi từng nhịp con ve ve giòn giã vang lên, từng tiếng trống lùng tùng rộn ràng nối dài niềm vui xưa cũ.
+    noiDung: `Có những âm thanh đi qua năm tháng, chỉ cần khẽ chạm tai thôi là cả một vùng ký ức bỗng cựa mình thức giấc. Giữa nhịp sống vội vã hôm nay, tụi mình mang về một góc nhỏ bình yên để gói ghém lại những thanh âm mộc mạc nhất của tuổi thơ cố đô - nơi từng nhịp con ve ve giòn giã vang lên, từng tiếng trống lùng tùng rộn ràng nối dài niềm vui xưa cũ.
 Không chỉ là ngắm nhìn hay nghe kể lại, tại Workshop "HỒI THANH", đến với buổi trải nghiệm bạn sẽ được tự tay lần giở từng nếp gấp, chạm vào chất liệu dân gian, tự tay làm nên món đồ chơi tuổi thơ mang dấu ấn của riêng mình và cảm nhận một xứ Huế thật gần, thật sâu lắng theo cách rất khác.
 THÔNG TIN WORKSHOP "HỒI THANH":
 Thời gian: Ngày 12/12/2026
@@ -114,5 +115,21 @@ Thời gian: Ngày 12/12/2026
 Đối tượng tham gia: Học sinh khối 10, 11, 12 THPT Nguyễn Trường Tộ
 Lưu ý: Để đảm bảo chất lượng trải nghiệm và sự chỉn chu cho từng phần hướng dẫn, workshop CHỈ CÓ 10 SUẤT ĐĂNG KÝ.
 Ai đang muốn "trốn" khỏi những bộn bề để về ôm trọn một chút thanh âm tuổi thơ thì nhanh tay chớp suất kẻo lỡ mất nha!!`
+  },
+  {
+    id: "hd-06",
+    loai: "anh",
+    nhan: "Sự kiện",
+    ngay: "12/12/2026",
+    tieuDe: "Recap workshop “Hồi Thanh”",
+    anh: "assets/images/hoat-dong/hd-06/01.jpg",
+    anhNho: "assets/images/hoat-dong/hd-06/nho/01.jpg",
+    moTaAnh: "Màn hình chiếu chữ Workshop Hồi Thanh tại Trường THPT Nguyễn Trường Tộ, Huế, ngày 12 tháng 12 năm 2026, có chú hổ của nhóm và trống lùng tùng",
+    album: { thuMuc: "assets/images/hoat-dong/hd-06", so: 15 },
+    link: "https://www.facebook.com/permalink.php?story_fbid=pfbid02ayvhnhbBzWRs639EBZYW6wjLxcUMzMt21bdrH5jS8YwP7KjbQxi2bxU96Lx8KF8il&id=61584367916503",
+    noiDung: `Có những giá trị văn hóa vẫn hiện hữu quanh ta, nhưng đôi khi lại chưa có cơ hội đến gần với thế hệ trẻ. Trống lùng tùng, ve ve – những món đồ chơi dân gian từng gắn bó với tuổi thơ bao thế hệ người Huế không chỉ là những ký ức đẹp, mà còn là một phần di sản cần được gìn giữ và tiếp nối.
+Tại chương trình Workshop, các bạn học sinh đã có dịp gặp gỡ Nghệ Nhân mệ Trương Thị Hường, lắng nghe chuyện nghề và tự tay làm nên những chiếc trống lùng tùng. Không chỉ là một buổi trải nghiệm, đó còn là cơ hội để người trẻ trực tiếp chạm vào di sản, cảm nhận những giá trị văn hóa bằng chính đôi tay và sự thấu hiểu của mình.
+Bởi di sản sẽ không còn xa xôi khi chúng ta biết cách tìm về, tri thức sẽ không còn khô khan khi được sống trong những trải nghiệm thực tế.
+Hồi Thanh khép lại, nhưng mong rằng những thanh âm xưa sẽ tiếp tục ngân vang trong trái tim các bạn học sinh để văn hóa Huế không chỉ được nhớ về, mà còn được yêu thương và tiếp nối.`
   }
 ];
