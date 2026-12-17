@@ -4,10 +4,11 @@
      Bấm cờ tím → thẻ là các bức thư nhật ký viết về nơi đó (nhiều bài thì hiện đủ).
    - "Xem 360°" → cảnh 360° nhúng từ Google Maps. Một nơi có thể có nhiều cảnh, bấm ‹ › để chuyển.
      Nơi chưa có 360° mà có ảnh tư liệu thì nút thành "Xem ảnh tư liệu".
+   - "Ảnh xưa và nay": 2 ảnh cùng góc chồng lên nhau, kéo vạch giữa để so (mục xuaNay trong data/dia-danh.js).
    - Nút định vị → chấm xanh chỗ mình đứng, báo địa danh gần nhất.
    - Con lăn chuột, touchpad: phóng to trôi mượt (xem cuonMuot bên dưới).
    Mở thẳng một địa danh: ban-do.html#lang-minh-mang · mở luôn cảnh 360°: ban-do.html#xem-360-lang-minh-mang
-   · mở luôn video: ban-do.html#xem-video-dien-hon-chen
+   · mở luôn video: ban-do.html#xem-video-dien-hon-chen · ảnh xưa và nay: ban-do.html#xem-xua-nay-lang-minh-mang
 */
 (function () {
   const DIA_DANH = window.DIA_DANH || [];
@@ -21,20 +22,18 @@
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
 
-  const TEN_MANG = { ls: "Lịch sử", vh: "Văn hóa", dl: "Địa lý", nk: "Nhật ký" };
-
-  // Biểu tượng nhỏ cho từng mảng (vẽ bằng nét, đổi màu theo chữ)
+  // Biểu tượng nhỏ (vẽ bằng nét, đổi màu theo chữ)
   const net = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ICON = {
-    ls: net('<path d="M3 9l9-5 9 5M5 9v10M19 9v10M9.5 19v-5h5v5M3 20h18"/>'),                       // cổng thành
-    vh: net('<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>'), // quyển sách
-    dl: net('<path d="M2 19l7-12 4 6 2.5-3.5L22 19z"/>'),                                             // núi
-    nk: net('<path d="M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2zM10 8h5M10 12h5"/>'),                  // sổ tay
+    dd: net('<path d="M3 9l9-5 9 5M5 9v10M19 9v10M9.5 19v-5h5v5M3 20h18"/>'),                       // địa danh: cổng thành
+    sach: net('<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>'), // quyển sách
+    nk: net('<path d="M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2zM10 8h5M10 12h5"/>'),                  // nhật ký: cuốn sổ
     tat: net('<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>')
   };
   const ICON_360 = net('<ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3a4 9 0 0 1 0 18 4 9 0 0 1 0-18"/>');
   const ICON_ANH = net('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>');
   const ICON_VIDEO = net('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/>');
+  const ICON_XUA = net('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 3v18M6.5 12h2.5M15 12h2.5"/>');
   const ICON_VI_TRI = net('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>');
 
   /* ---------- Cảnh 360° và ảnh tư liệu ---------- */
@@ -50,7 +49,7 @@
     return url.replace(/!5f([\d.]+)/, (_, z) => "!5f" + Math.max(Number(z) || 0, ZOOM_360));
   }
 
-  // Các cảnh của một địa danh: cảnh 360° trước, ảnh tư liệu, rồi video
+  // Các cảnh của một địa danh: cảnh 360° trước, ảnh tư liệu, video, rồi ảnh xưa và nay
   function dsCanh(d) {
     const ds360 = Array.isArray(d.xem360) ? d.xem360 : (d.xem360 ? [d.xem360] : []);
     const canh = ds360
@@ -64,6 +63,9 @@
     // Video YouTube: chỉ nhận mã video 11 ký tự cho chắc ăn
     (d.video || []).forEach((v) => {
       if (/^[\w-]{11}$/.test(v.youtube || "")) canh.push({ loai: "video", ten: v.ten || "", yt: v.youtube, nguon: v.nguon || "" });
+    });
+    (d.xuaNay || []).forEach((x) => {
+      if (x.xua && x.nay) canh.push({ loai: "xua", ten: x.ten || "", xua: x.xua, nay: x.nay, tiLe: x.tiLe || 1.5, nguon: x.nguon || "" });
     });
     return canh;
   }
@@ -82,7 +84,7 @@
   NHAT_KY.forEach((b) => {
     if (coDo.some((d) => d.id === b.maDiaDanh) || !Array.isArray(b.toaDo)) return;
     const k = b.maDiaDanh || b.id;
-    if (!nhomTim[k]) nhomTim[k] = { id: k, loai: "tim", mang: "nk", ten: b.diaDanh, toaDo: b.toaDo, canh: [], nk: [] };
+    if (!nhomTim[k]) nhomTim[k] = { id: k, loai: "tim", ten: b.diaDanh, toaDo: b.toaDo, canh: [], nk: [] };
     nhomTim[k].nk.push(b);
   });
   const tatCaCo = [...coDo, ...Object.values(nhomTim)];
@@ -367,7 +369,7 @@
       iconAnchor: [20, 50],
       html: `<div class="bd-co ${c.loai}${c.co360 ? " co-360" : ""}">
           <svg class="bd-ghim" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 50S3.5 33 3.5 20a16.5 16.5 0 0 1 33 0C36.5 33 20 50 20 50z"/></svg>
-          <span class="bd-co-icon">${ICON[c.mang] || ICON.tat}</span>
+          <span class="bd-co-icon">${c.loai === "tim" ? ICON.nk : ICON.dd}</span>
           ${c.co360 ? '<span class="bd-co-360">360°</span>' : ""}
           ${so ? `<span class="bd-co-nk">${so}</span>` : ""}
           <span class="bd-co-ten">${esc(c.ten)}</span>
@@ -385,7 +387,7 @@
   const capNhatTen = () => khungMap.classList.toggle("hien-ten", map.getZoom() >= 15);
   map.on("zoom zoomend", capNhatTen);
 
-  // Khung nhìn: mặc định ôm các cờ quanh trung tâm Huế (nơi xa thì kéo, thu nhỏ hoặc lọc theo mảng để thấy)
+  // Khung nhìn: mặc định ôm các cờ quanh trung tâm Huế (nơi xa thì kéo hoặc thu nhỏ để thấy)
   function omCo(ds, bay) {
     if (!ds.length) { map.setView(TAM_HUE, 13); return; }
     const vung = L.latLngBounds(ds.map((c) => c.toaDo));
@@ -400,14 +402,15 @@
 
   /* ---------- Thanh lọc ---------- */
   const thanhLoc = document.getElementById("bd-loc");
-  const dsLoc = [["tat", "Tất cả"], ["ls", "Lịch sử"], ["vh", "Văn hóa"], ["dl", "Địa lý"], ["nk", "Nhật ký"]];
+  // Quân bỏ 3 mục Lịch sử, Văn hóa, Địa lý ngày 17/12/2026: chỉ còn địa danh trong bài học và nhật ký
+  const dsLoc = [["tat", "Tất cả"], ["dd", "Địa danh"], ["nk", "Nhật ký"]];
   thanhLoc.innerHTML = dsLoc.map(([ma, ten]) =>
     `<button type="button" data-loc="${ma}" aria-pressed="${ma === "tat"}">${ICON[ma]}${ten}</button>`).join("");
 
   function locCo(ma) {
     const hien = [];
     tatCaCo.forEach((c) => {
-      const ok = ma === "tat" || (ma === "nk" ? c.nk.length > 0 : c.mang === ma);
+      const ok = ma === "tat" || (ma === "nk" ? c.nk.length > 0 : c.loai === "do");
       if (ok) { c.marker.addTo(map); hien.push(c); } else c.marker.remove();
     });
     thanhLoc.querySelectorAll("[data-loc]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.loc === ma)));
@@ -430,7 +433,7 @@
     const tt = thongTinBai(c);
     if (!tt) {
       return `<div class="bd-trang-doi cho-slide" role="img" aria-label="Slide bài học về ${esc(c.ten)} đang cập nhật">
-          <span class="bd-trang-mau"><b>${esc(TEN_MANG[c.mang] || "")}</b><i>${esc(c.chuDe || c.ten)}</i><span class="o"></span><span class="dong"></span><span class="dong ngan"></span></span>
+          <span class="bd-trang-mau"><b>Booklet</b><i>${esc(c.chuDe || c.ten)}</i><span class="o"></span><span class="dong"></span><span class="dong ngan"></span></span>
           <span class="bd-trang-mau"><i>Phiếu nhiệm vụ khám phá</i><span class="dong"></span><span class="dong"></span><span class="dong"></span><span class="dong ngan"></span></span>
           <span class="bd-trang-goi-y">Slide bài học đang cập nhật</span>
         </div>`;
@@ -453,9 +456,13 @@
     return `<p><a href="nhat-ky.html#${esc(b.id)}" data-mo-nk="${esc(b.id)}">${esc(b.diaDanh)}</a></p>`;
   }
 
-  // Nút xem cảnh: có 360° thì "Xem 360°", chỉ có ảnh thì "Xem ảnh tư liệu"; có video thì thêm nút "Xem video"
+  // Cảnh thuộc nút nào: nút video, nút ảnh xưa và nay, còn lại (360°, ảnh tư liệu) là nút chính
+  const kieuCanh = (x) => (x.loai === "video" || x.loai === "xua" ? x.loai : "");
+
+  // Nút xem cảnh: có 360° thì "Xem 360°", chỉ có ảnh thì "Xem ảnh tư liệu"; có video, ảnh xưa thì thêm nút
   function nutXem(c) {
-    const hinh = c.canh.filter((x) => x.loai !== "video"), video = c.canh.filter((x) => x.loai === "video");
+    const loc = (k) => c.canh.filter((x) => kieuCanh(x) === k);
+    const hinh = loc(""), video = loc("video"), xua = loc("xua");
     let html = "";
     if (hinh.length) {
       // Có thêm nút video thì 2 nút đứng cạnh nhau, nhãn phải ngắn cho khỏi xuống dòng
@@ -466,7 +473,10 @@
         : `<button type="button" class="nut nut-chinh" data-bd-xem="${esc(c.id)}">${ICON_ANH}${gon ? "Xem ảnh" : "Xem ảnh tư liệu"}${so}</button>`;
     }
     if (video.length) {
-      html += `<button type="button" class="nut ${hinh.length ? "nut-vien" : "nut-chinh"}" data-bd-xem="${esc(c.id)}" data-bd-video>${ICON_VIDEO}Xem video${video.length > 1 ? ` <small>(${video.length})</small>` : ""}</button>`;
+      html += `<button type="button" class="nut ${hinh.length ? "nut-vien" : "nut-chinh"}" data-bd-xem="${esc(c.id)}" data-bd-kieu="video">${ICON_VIDEO}Xem video${video.length > 1 ? ` <small>(${video.length})</small>` : ""}</button>`;
+    }
+    if (xua.length) {
+      html += `<button type="button" class="nut ${hinh.length ? "nut-vien" : "nut-chinh"}" data-bd-xem="${esc(c.id)}" data-bd-kieu="xua">${ICON_XUA}Ảnh xưa và nay</button>`;
     }
     return html;
   }
@@ -480,9 +490,9 @@
         <div class="bd-thu">${c.nk.map(bucThu).join("")}</div>`;
     }
     const tt = thongTinBai(c);
-    const cuon = tt ? tt.sach.cuon : (BOOKS[c.sach] || {}).cuon;
+    const nhan = tt ? `${tt.sach.cuon} · Trang ${tt.bai.trang}` : "Địa danh";
     return `${dong}
-      <span class="bd-nhan">${ICON[c.mang]}${esc(TEN_MANG[c.mang])}${cuon ? " · " + esc(cuon) : ""}</span>
+      <span class="bd-nhan">${tt ? ICON.sach : ICON.dd}${esc(nhan)}</span>
       <h2 id="bd-the-ten">${esc(c.ten)}</h2>
       ${c.chuDe ? `<p class="bd-chu-de">${esc(c.chuDe)}</p>` : ""}
       ${c.diaChi ? `<p class="bd-dia-chi">${ICON.tat}<span>${esc(c.diaChi)}</span></p>` : ""}
@@ -563,6 +573,16 @@
           <div class="bd-video-khung"><iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Video"></iframe></div>
           <figcaption></figcaption>
         </figure>
+        <figure class="bd-360-xua" hidden>
+          <div class="bd-ss">
+            <img class="bd-ss-nay" alt="" draggable="false">
+            <img class="bd-ss-xua" alt="" draggable="false">
+            <span class="bd-ss-nhan xua"></span><span class="bd-ss-nhan nay"></span>
+            <span class="bd-ss-vach" aria-hidden="true"><i>‹ ›</i></span>
+            <input type="range" min="0" max="100" step="1" aria-label="Kéo để so ảnh xưa và ảnh nay">
+          </div>
+          <figcaption><b></b><span></span></figcaption>
+        </figure>
         <aside class="bd-the-noi" aria-label="Trang sách của địa danh"></aside>
       </div>`;
     document.body.appendChild(khung360);
@@ -574,6 +594,8 @@
     phan.anh = khung360.querySelector(".bd-360-anh");
     phan.video = khung360.querySelector(".bd-360-video");
     phan.iVideo = phan.video.querySelector("iframe");
+    phan.xua = khung360.querySelector(".bd-360-xua");
+    ganKeoSoSanh(phan.xua.querySelector(".bd-ss"));
     phan.theNoi = khung360.querySelector(".bd-the-noi");
 
     // Cảnh tải xong thì tắt vòng xoay "đang tải", hiện dần cảnh lên
@@ -587,6 +609,30 @@
     khung360.querySelector(".bd-dong-360").addEventListener("click", dong360);
     khung360.querySelector(".bd-360-lui").addEventListener("click", () => hienCanh(soCanh - 1));
     khung360.querySelector(".bd-360-toi").addEventListener("click", () => hienCanh(soCanh + 1));
+  }
+
+  /* Ảnh xưa và nay: ảnh xưa nằm trên, chỉ hiện từ mép trái tới vạch. Kéo vạch là đổi biến --vt (0–100%).
+     Dùng ngón tay, chuột hoặc phím mũi tên (ô trượt ẩn) đều được. */
+  let datVach = () => {};
+  function ganKeoSoSanh(o) {
+    const truot = o.querySelector("input");
+    datVach = (v, muot) => {
+      const so = Math.max(0, Math.min(100, v));
+      o.classList.toggle("muot", !!muot);
+      o.style.setProperty("--vt", so + "%");
+      truot.value = Math.round(so);
+    };
+    const theoTay = (e) => {
+      const r = o.getBoundingClientRect();
+      datVach((e.clientX - r.left) / r.width * 100);
+    };
+    o.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      o.setPointerCapture(e.pointerId);
+      theoTay(e);
+    });
+    o.addEventListener("pointermove", (e) => { if (o.hasPointerCapture(e.pointerId)) theoTay(e); });
+    truot.addEventListener("input", () => datVach(+truot.value));
   }
 
   /* Đổi trang trong khung nhúng (cảnh 360°, video) mà không thêm bước vào lịch sử trình duyệt.
@@ -610,6 +656,7 @@
     // Đổi cảnh thì tắt video đang phát (nếu có)
     if (canh.loai !== "video") napKhung("iVideo", "about:blank");
     phan.video.hidden = canh.loai !== "video";
+    phan.xua.hidden = canh.loai !== "xua";
     if (canh.loai === "360") {
       phan.anh.hidden = true;
       napKhung("iframe", canh.link);
@@ -622,6 +669,22 @@
       phan.iVideo.title = canh.ten || `Video về ${coXem.ten}`;
       phan.video.querySelector("figcaption").textContent = [canh.ten, canh.nguon && "Nguồn: " + canh.nguon + ", YouTube"].filter(Boolean).join(" · ");
       phan.phu.textContent = canh.nguon ? "Video: " + canh.nguon : "Video";
+    } else if (canh.loai === "xua") {
+      phan.anh.hidden = true;
+      napKhung("iframe", "about:blank");
+      const o = phan.xua.querySelector(".bd-ss"), q = (s) => phan.xua.querySelector(s);
+      o.style.setProperty("--ti-le", canh.tiLe);
+      [["xua", canh.xua], ["nay", canh.nay]].forEach(([k, a]) => {
+        q(".bd-ss-" + k).src = a.src;
+        q(".bd-ss-" + k).alt = `${canh.ten}, ${a.nam}`;
+        q(".bd-ss-nhan." + k).textContent = a.nam;
+      });
+      q("figcaption b").textContent = canh.ten;
+      q("figcaption span").textContent = canh.nguon;
+      phan.phu.textContent = "Kéo vạch giữa ảnh để so xưa và nay";
+      // Mở ra thấy ảnh xưa trước, rồi vạch trôi về giữa cho người xem biết là kéo được
+      datVach(100);
+      requestAnimationFrame(() => requestAnimationFrame(() => datVach(50, true)));
     } else {
       napKhung("iframe", "about:blank");
       const img = phan.anh.querySelector("img");
@@ -636,11 +699,12 @@
     phan.so.textContent = `${soCanh + 1}/${n}`;
   }
 
-  // xemVideo = true: chỉ lướt qua các video; không thì lướt cảnh 360° và ảnh tư liệu
-  function mo360(id, ghiLichSu, xemVideo) {
+  // kieu: "video" chỉ lướt các video, "xua" chỉ lướt ảnh xưa và nay, "" lướt cảnh 360° và ảnh tư liệu
+  const DUONG_DAN = { "": "#xem-360-", video: "#xem-video-", xua: "#xem-xua-nay-" };
+  function mo360(id, ghiLichSu, kieu = "") {
     const c = coDo.find((x) => x.id === id);
     if (!c || !c.canh.length) return;
-    dsXem = c.canh.filter((x) => (x.loai === "video") === !!xemVideo);
+    dsXem = c.canh.filter((x) => kieuCanh(x) === kieu);
     if (!dsXem.length) dsXem = c.canh;
     if (!khung360) tao360();
     coXem = c;
@@ -650,12 +714,12 @@
     // Trang sách nổi trên cảnh
     const trang = trangSach(c);
     // Điện thoại xem ảnh tư liệu: thu gọn trang sách lúc đầu cho khỏi che ảnh và dòng ghi nguồn ảnh
-    // Xem video thì thu gọn luôn trên mọi màn hình, để trang sách không che nút phát của video
-    const gonLucDau = dsXem[0].loai === "video" || (!c.co360 && matchMedia("(max-width: 600px)").matches);
+    // Xem video, ảnh xưa và nay thì thu gọn luôn trên mọi màn hình, để trang sách không che nút phát, không che ảnh
+    const gonLucDau = kieuCanh(dsXem[0]) !== "" || (!c.co360 && matchMedia("(max-width: 600px)").matches);
     phan.theNoi.classList.toggle("thu-gon", gonLucDau);
     phan.theNoi.innerHTML = `
       <div class="bd-the-noi-dau">
-        <span>${ICON.vh}Trang sách · ${esc(TEN_MANG[c.mang])}</span>
+        <span>${ICON.sach}Trang sách</span>
         <button class="bd-thu-gon" type="button" aria-expanded="${!gonLucDau}" aria-label="${gonLucDau ? "Mở trang sách" : "Thu gọn trang sách"}"></button>
       </div>
       <div class="bd-the-noi-than">
@@ -667,7 +731,7 @@
     document.documentElement.classList.add("dang-xem-360"); // ẩn bản đồ phía sau cho máy đỡ nặng
     dang360 = true;
     if (ghiLichSu) {
-      history.pushState({ bd360: id }, "", (xemVideo ? "#xem-video-" : "#xem-360-") + id); // nút Quay lại của điện thoại sẽ đóng cảnh
+      history.pushState({ bd360: id }, "", (DUONG_DAN[kieu] || DUONG_DAN[""]) + id); // nút Quay lại của điện thoại sẽ đóng cảnh
       daGhi360 = true;
     }
     khung360.querySelector(".bd-dong-360").focus({ preventScroll: true });
@@ -692,7 +756,7 @@
   }
 
   window.addEventListener("popstate", () => {
-    if (dang360 && !/^#xem-(360|video)-/.test(location.hash)) { daGhi360 = false; an360(); }
+    if (dang360 && !/^#xem-(360|video|xua-nay)-/.test(location.hash)) { daGhi360 = false; an360(); }
   });
 
   /* ---------- Tôi đang ở đâu ---------- */
@@ -757,7 +821,7 @@
     let el;
     if ((el = t.closest("[data-loc]"))) locCo(el.dataset.loc);
     else if ((el = t.closest("[data-nen]"))) doiNen(el.dataset.nen);
-    else if ((el = t.closest("[data-bd-xem]"))) mo360(el.dataset.bdXem, true, el.hasAttribute("data-bd-video"));
+    else if ((el = t.closest("[data-bd-xem]"))) mo360(el.dataset.bdXem, true, el.dataset.bdKieu || "");
     else if ((el = t.closest("[data-bd-sach]"))) {
       const c = coDo.find((x) => x.id === el.dataset.bdSach);
       if (c && thongTinBai(c) && window.MoSach) MoSach(c.sach, c.bai);
@@ -781,7 +845,7 @@
   window.addEventListener("keydown", (e) => {
     if (document.querySelector(".fb.mo") || document.documentElement.classList.contains("dang-xem-nk")) return;
     if (e.key === "Escape") { if (dang360) dong360(); else dongThe(); }
-    else if (dang360 && coXem && coXem.canh.length > 1 && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    else if (dang360 && dsXem.length > 1 && e.target.type !== "range" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
       hienCanh(soCanh + (e.key === "ArrowRight" ? 1 : -1));
     }
   }, true);
@@ -791,11 +855,16 @@
   capNhatTen();
 
   // ban-do.html#lang-minh-mang → mở thẻ; #xem-360-lang-minh-mang → mở luôn cảnh 360°; #xem-video-dien-hon-chen → mở video
-  const h = decodeURIComponent(location.hash.slice(1));
-  const coDau = tatCaCo.find((c) => c.id === h || "xem-360-" + c.id === h || "xem-video-" + c.id === h);
-  if (coDau) {
-    moThe(coDau);
-    if (h.startsWith("xem-360-")) mo360(coDau.id, false);
-    else if (h.startsWith("xem-video-")) mo360(coDau.id, false, true);
+  // #xem-xua-nay-lang-minh-mang → mở ảnh xưa và nay
+  function moTheoDiaChi() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    const c = h && tatCaCo.find((x) => x.id === h || Object.values(DUONG_DAN).some((d) => d.slice(1) + x.id === h));
+    if (!c) return;
+    moThe(c);
+    const kieu = Object.keys(DUONG_DAN).find((k) => h === DUONG_DAN[k].slice(1) + c.id);
+    if (kieu !== undefined) mo360(c.id, false, kieu);
   }
+  moTheoDiaChi();
+  // Đổi phần sau dấu # khi đang ở trang này (bấm nút trong khung chat, sửa tay địa chỉ)
+  window.addEventListener("hashchange", moTheoDiaChi);
 })();

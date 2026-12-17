@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="js/ngon-ngu.js?v=66"></script>
   <title>Bài tập – Mình Kể Nớ Nghe</title>
-  <meta name="description" content="Bốn đề trắc nghiệm và đúng sai về văn hóa, lịch sử, địa lý, kinh tế Huế, soạn theo 2 cuốn booklet Mình Kể Nớ Nghe.">
+  <meta name="description" content="Mười đề trắc nghiệm và đúng sai về văn hóa, lịch sử, địa lý, kinh tế Huế, soạn theo 2 cuốn booklet Mình Kể Nớ Nghe.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="assets/images/favicon.png?v=2">
   <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=57">
-  <link rel="stylesheet" href="css/bai-tap.css?v=57">
+  <link rel="stylesheet" href="css/style.css?v=66">
+  <link rel="stylesheet" href="css/tro-chuyen.css?v=66">
+  <link rel="stylesheet" href="css/bai-tap.css?v=66">
 </head>
 <body>
   <header class="thanh-tren">
@@ -23,6 +25,7 @@
         <a href="nhat-ky.html">Nhật ký</a>
         <a href="ban-do.html">Bản đồ số</a>
         <a href="bai-tap.html" class="dang-o">Bài tập</a>
+        <span class="doi-nn" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-doi-nn="vi" lang="vi" title="Tiếng Việt">VI</button><button type="button" data-doi-nn="en" lang="en" title="English">EN</button></span>
       </nav>
       <a href="index.html#ke-sach" class="nut nut-chinh nut-booklet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2z"/><path d="M12 6.5v13"/></svg>Đọc booklet</a>
       <button class="nut-menu" id="nut-menu" aria-label="Mở menu"><span></span></button>
@@ -43,7 +46,7 @@
       </section>
     </div>
 
-    <!-- Màn 2: làm bài (mở bằng bai-tap.html#vhls-1, #vhls-2, #dlkt-1, #dlkt-2) -->
+    <!-- Màn 2: làm bài (mở bằng bai-tap.html#vhls-1 … #vhls-5, #dlkt-1 … #dlkt-5) -->
     <section class="bt-lam" id="bt-lam" hidden>
       <div class="khung bt-khung">
         <a class="bt-quay" href="#">← Chọn đề khác</a>
@@ -64,7 +67,11 @@
     <div class="khung">
       <div>
         <div class="logo"><img class="logo-dau" src="assets/images/logo.jpg" alt="" width="44" height="44"> Mình Kể Nớ Nghe</div>
-        <p>Nghiên cứu rào cản của nhu cầu tiếp cận tri thức địa phương và đề xuất bộ học liệu đối với học sinh THPT thành phố Huế</p>
+        <p>Nghiên cứu rào cản, nhu cầu tiếp cận tri thức địa phương và xây dựng bộ học liệu tích hợp cho học sinh trung học phổ thông thành phố Huế</p>
+        <p class="ct-lien-he">
+          <a href="tel:0764432610">Hotline: 0764 432 610</a>
+          <a href="https://m.me/61584367916503" target="_blank" rel="noopener">Nhắn qua Messenger ↗</a>
+        </p>
       </div>
       <div>
         <h4>Booklet</h4>
@@ -97,9 +104,10 @@
     </div>
   </footer>
 
-  <script src="js/books.js?v=57"></script>
-  <script src="data/bai-tap.js?v=57"></script>
-  <script src="js/bai-tap.js?v=57"></script>
-  <script src="js/main.js?v=57"></script>
+  <script src="js/books.js?v=66"></script>
+  <script src="data/bai-tap.js?v=66"></script>
+  <script src="js/bai-tap.js?v=66"></script>
+  <script src="js/tro-chuyen.js?v=66"></script>
+  <script src="js/main.js?v=66"></script>
 </body>
 </html>

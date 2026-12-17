@@ -19,12 +19,11 @@
 .bt-nhom h2 { margin: 2px 0 14px; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; }
 .bt-ds-de { display: grid; gap: 10px; }
 .bt-de {
-  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; row-gap: 2px;
-  padding: 12px 14px; border: 1.5px solid var(--vien); border-radius: 14px; background: var(--nen-phu);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 16px; border: 1.5px solid var(--vien); border-radius: 14px; background: var(--nen-phu);
   transition: border-color .2s, background .2s, transform .2s;
 }
-.bt-de b { grid-row: span 2; font-size: 1.05rem; font-weight: 800; color: var(--do); }
-.bt-de span { color: var(--chu-nhat); font-size: .82rem; }
+.bt-de b { font-size: 1.05rem; font-weight: 800; color: var(--do); }
 .bt-de i { font-style: normal; font-weight: 700; font-size: .88rem; color: var(--chu); }
 .bt-de:hover { border-color: var(--do); background: var(--do-nhat); transform: translateY(-2px); }
 .bt-de:focus-visible { outline: 3px solid var(--do); outline-offset: 2px; }
@@ -142,7 +141,7 @@
   .bt-nhom { gap: 14px; padding: 16px; }
   .bt-bia { width: 84px; }
   .bt-nhom h2 { font-size: 1.15rem; margin-bottom: 10px; }
-  .bt-de { padding: 10px 12px; }
+  .bt-de { padding: 10px 14px; }
   .bt-lam .khung { width: calc(100% - 24px); }
   .bt-cau { padding: 14px; }
   .bt-y { flex-direction: column; align-items: stretch; gap: 8px; }
@@ -159,3 +158,5 @@
 .da-nop .bt-y.dung .bt-y-chu::after, .da-nop .bt-cau.dung:not(.bt-cau-ds) legend::after { content: "✓"; color: var(--dung); }
 .da-nop .bt-y.sai .bt-y-chu::after, .da-nop .bt-cau.sai:not(.bt-cau-ds) legend::after { content: "✗"; color: var(--do); }
 .da-nop .bt-y.bo-trong .bt-y-chu::after, .da-nop .bt-cau.bo-trong legend::after { content: "(chưa làm)"; color: var(--chu-nhat); font-weight: 600; font-size: .85em; }
+
+html[lang="en"] .da-nop .bt-y.bo-trong .bt-y-chu::after, html[lang="en"] .da-nop .bt-cau.bo-trong legend::after { content: "(not answered)"; }

@@ -5,6 +5,7 @@
     chụm 2 ngón hoặc chạm 2 lần để phóng to). Viết riêng vì StPageFlip trên điện thoại bị khựng.
   Gọi: MoSach("vhls")            → mở cuốn 1 từ bìa
        MoSach("dlkt", "kt-03")   → mở cuốn 2, nhảy tới bài kt-03
+  Web đang ở tiếng Anh thì có thêm khung tóm tắt bài đang mở (window.TOM_TAT trong data/ngon-ngu/en.js).
 */
 (function () {
   const BOOKS = window.BOOKS;
@@ -36,6 +37,10 @@
         <div class="fb-san" id="fb-san"></div>
         <button class="fb-mui phai" id="fb-sau" aria-label="Trang sau">›</button>
       </div>
+      ${window.TOM_TAT ? `<aside class="fb-tom-tat" id="fb-tom-tat">
+        <button type="button" class="fb-tt-dau" aria-expanded="true" aria-controls="fb-tt-than"><span></span><i aria-hidden="true"></i></button>
+        <div class="fb-tt-than" id="fb-tt-than"></div>
+      </aside>` : ""}
       <div class="fb-anh-nho" id="fb-anh-nho"></div>
       <div class="fb-muc-luc" id="fb-muc-luc"></div>
       <div class="fb-duoi">
@@ -67,6 +72,19 @@
       if (document.fullscreenElement) document.exitFullscreen();
       else if (fb.requestFullscreen) fb.requestFullscreen();
     };
+
+    // Khung tóm tắt: máy tính mở sẵn bên phải sách, điện thoại thu lại thành một thanh, chạm vào thì mở lên
+    const tt = $("fb-tom-tat");
+    if (tt) {
+      const dat = (mo) => {
+        tt.classList.toggle("mo", mo);
+        fb.classList.toggle("co-tom-tat", mo);
+        tt.firstElementChild.setAttribute("aria-expanded", String(mo));
+        veLai();
+      };
+      tt.firstElementChild.onclick = () => dat(!tt.classList.contains("mo"));
+      dat(!window.matchMedia("(max-width: 1023px), (pointer: coarse)").matches);
+    }
 
     document.addEventListener("keydown", (e) => {
       if (!fb.classList.contains("mo")) return;
@@ -165,6 +183,20 @@
       b.classList.toggle("dang-xem", +b.dataset.den === i);
     });
     if (!lt) taiGan(i);
+    veTomTat(haiTrang && i > 0 ? [i, i + 1] : [i]);
+  }
+
+  /* Tóm tắt các bài đang mở (chỉ có khi web ở ngôn ngữ khác tiếng Việt) */
+  function veTomTat(cacTrang) {
+    const tt = document.getElementById("fb-tom-tat");
+    if (!tt) return;
+    const bai = sach.bai.filter((b) => cacTrang.includes(b.trang) && window.TOM_TAT[b.ma]);
+    tt.querySelector(".fb-tt-dau span").textContent = bai.length ? "Tóm tắt bài này" : "Tóm tắt bài học";
+    const than = tt.querySelector(".fb-tt-than");
+    than.innerHTML = bai.length
+      ? bai.map((b) => `<h4>${b.ten}</h4><p>${window.TOM_TAT[b.ma]}</p>`).join("")
+      : "<p>Mở tới trang bài học, tóm tắt của bài sẽ hiện ở đây.</p>";
+    than.scrollTop = 0;
   }
 
   /* ---------- Mở / đóng ---------- */

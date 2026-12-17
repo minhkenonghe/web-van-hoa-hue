@@ -32,7 +32,6 @@
       const the = nhom[id].map((d) => `
         <a class="bt-de" href="#${esc(d.id)}">
           <b>Đề ${d.so}</b>
-          <span>${d.tracNghiem.length} câu trắc nghiệm · ${d.dungSai.length} câu đúng sai</span>
           <i>Làm bài →</i>
         </a>`).join("");
       return `
@@ -52,12 +51,12 @@
     let h = `<h2 class="bt-phan">Phần I. Trắc nghiệm <small>${de.tracNghiem.length} câu</small></h2>`;
     de.tracNghiem.forEach((c, i) => {
       h += `<fieldset class="bt-cau" data-tn="${i}">
-        <legend><span class="bt-so">Câu ${i + 1}.</span> ${esc(c.hoi)}</legend>
+        <legend><span class="bt-so">Câu ${i + 1}.</span> <span lang="vi">${esc(c.hoi)}</span></legend>
         <div class="bt-ds-pa">
           ${c.chon.map((p, k) => `
             <label class="bt-pa" data-pa="${k}">
               <input type="radio" name="tn-${i}" value="${k}">
-              <b>${CHU_CAI[k]}</b><span>${esc(p)}</span>
+              <b>${CHU_CAI[k]}</b><span lang="vi">${esc(p)}</span>
             </label>`).join("")}
         </div>
         <p class="bt-xem-lai">Xem lại booklet trang ${c.trang}</p>
@@ -68,10 +67,10 @@
     de.dungSai.forEach((c, i) => {
       h += `<fieldset class="bt-cau bt-cau-ds" data-ds="${i}">
         <legend><span class="bt-so">Câu ${i + 1}.</span> Chọn Đúng hoặc Sai cho mỗi ý.</legend>
-        <p class="bt-dan">${esc(c.dan)}</p>
+        <p class="bt-dan" lang="vi">${esc(c.dan)}</p>
         ${c.y.map((y, k) => `
           <div class="bt-y" data-y="${k}">
-            <p class="bt-y-chu"><b>${Y[k]})</b> ${esc(y.noi)}</p>
+            <p class="bt-y-chu"><b>${Y[k]})</b> <span lang="vi">${esc(y.noi)}</span></p>
             <div class="bt-y-chon">
               <label class="bt-ds-nut" data-gt="1"><input type="radio" name="ds-${i}-${k}" value="1"><span>Đúng</span></label>
               <label class="bt-ds-nut" data-gt="0"><input type="radio" name="ds-${i}-${k}" value="0"><span>Sai</span></label>
@@ -102,7 +101,7 @@
   function nopBai() {
     if (daNop) return;
     const d = dem();
-    if (d.conThieu && !confirm(`Bạn còn ${d.conThieu} chỗ chưa làm. Vẫn nộp bài?`)) return;
+    if (d.conThieu && !confirm(dich(`Bạn còn ${d.conThieu} chỗ chưa làm. Vẫn nộp bài?`))) return;
     daNop = true;
 
     let dungTN = 0;

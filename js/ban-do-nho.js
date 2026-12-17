@@ -9,19 +9,16 @@
   if (!khung) return;
 
   const LEAFLET = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
-  const PHIEN_BAN = "57"; // trùng số ?v= của trang để lấy đúng file dữ liệu mới
+  const PHIEN_BAN = "66"; // trùng số ?v= của trang để lấy đúng file dữ liệu mới
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
-  // Biểu tượng mảng trong cờ, giống trang bản đồ
+  // Biểu tượng trong cờ, giống trang bản đồ
   const net = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ICON = {
-    ls: net('<path d="M3 9l9-5 9 5M5 9v10M19 9v10M9.5 19v-5h5v5M3 20h18"/>'),
-    vh: net('<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>'),
-    dl: net('<path d="M2 19l7-12 4 6 2.5-3.5L22 19z"/>'),
-    nk: net('<path d="M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2zM10 8h5M10 12h5"/>'),
-    tat: net('<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>')
+    dd: net('<path d="M3 9l9-5 9 5M5 9v10M19 9v10M9.5 19v-5h5v5M3 20h18"/>'),
+    nk: net('<path d="M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2zM10 8h5M10 12h5"/>')
   };
 
   function taiJs(src, sri) {
@@ -65,7 +62,7 @@
       iconAnchor: [20, 50],
       html: `<div class="bd-co ${c.loai}${c.co360 ? " co-360" : ""}">
           <svg class="bd-ghim" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 50S3.5 33 3.5 20a16.5 16.5 0 0 1 33 0C36.5 33 20 50 20 50z"/></svg>
-          <span class="bd-co-icon">${ICON[c.mang] || ICON.tat}</span>
+          <span class="bd-co-icon">${c.loai === "tim" ? ICON.nk : ICON.dd}</span>
           ${c.co360 ? '<span class="bd-co-360">360°</span>' : ""}
           ${c.soNk ? `<span class="bd-co-nk">${c.soNk}</span>` : ""}
           <span class="bd-co-ten">${esc(c.ten)}</span>
@@ -76,7 +73,7 @@
   function veBanDo() {
     const dsNk = window.NHAT_KY || [];
     const coDo = (window.DIA_DANH || []).filter((d) => Array.isArray(d.toaDo)).map((d) => ({
-      id: d.id, ten: d.ten, mang: d.mang, toaDo: d.toaDo, loai: "do",
+      id: d.id, ten: d.ten, toaDo: d.toaDo, loai: "do",
       co360: Array.isArray(d.xem360) ? d.xem360.length > 0 : !!d.xem360,
       soNk: dsNk.filter((b) => b.maDiaDanh && b.maDiaDanh === d.id).length
     }));
@@ -85,7 +82,7 @@
     dsNk.forEach((b) => {
       if (coDo.some((c) => c.id === b.maDiaDanh) || !Array.isArray(b.toaDo)) return;
       const k = b.maDiaDanh || b.id;
-      if (!nhomTim[k]) nhomTim[k] = { id: k, ten: b.diaDanh, mang: "nk", toaDo: b.toaDo, loai: "tim", co360: false, soNk: 0 };
+      if (!nhomTim[k]) nhomTim[k] = { id: k, ten: b.diaDanh, toaDo: b.toaDo, loai: "tim", co360: false, soNk: 0 };
     });
     const tatCa = [...coDo, ...Object.values(nhomTim)];
 

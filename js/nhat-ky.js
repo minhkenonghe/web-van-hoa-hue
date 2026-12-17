@@ -57,7 +57,7 @@
         <div class="trang-giay">
           <p class="ngay-viet">Huế, ${esc(ngayVietTay(b.ngay))}</p>
           <h3 class="ten-noi">${iconGhim}${esc(b.diaDanh)}</h3>
-          <div class="doan-trich">${anhDan}${doanVan(b).map((d) => `<p>${esc(d)}</p>`).join("")}</div>
+          <div class="doan-trich" lang="vi">${anhDan}${doanVan(b).map((d) => `<p>${esc(d)}</p>`).join("")}</div>
           <p class="doc-tiep">Mở sổ đọc tiếp →</p>
           <p class="ky-ten">${ten.map(esc).join(" &amp; ")}</p>
           ${conDau(b)}
@@ -104,7 +104,7 @@
         <section class="trang-so trang-chu-viet">
           <p class="ngay-viet">Huế, ${esc(ngayVietTay(b.ngay))}</p>
           <h2 class="ten-noi" id="xem-nk-tieu-de">${iconGhim}${esc(b.diaDanh)}</h2>
-          <div class="noi-dung-so">${doanVan(b).map((d) => `<p>${esc(d)}</p>`).join("")}</div>
+          <div class="noi-dung-so" lang="vi">${doanVan(b).map((d) => `<p>${esc(d)}</p>`).join("")}</div>
           <p class="ky-ten">${tachTen(b.nguoiViet).map(esc).join("<br>")}</p>
           ${conDau(b)}
         </section>

@@ -200,3 +200,28 @@ html.dang-doc-sach body > *:not(.fb) { visibility: hidden; }
   .fb-an-dt { display: none; }
   .trang { font-size: 11px; }
 }
+
+/* ===== Khung tóm tắt bài, chỉ có khi web ở tiếng Anh (window.TOM_TAT) ===== */
+.fb-tom-tat { flex: none; position: relative; z-index: 6; color: var(--chu); }
+.fb-tt-dau {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 9px 16px;
+  background: var(--do); color: #fff; font-size: .9rem; font-weight: 700; text-align: left;
+}
+.fb-tt-dau i { width: 9px; height: 9px; border: solid #fff; border-width: 2.5px 2.5px 0 0; transform: translateY(2px) rotate(-45deg); transition: transform .2s; }
+.fb-tom-tat.mo .fb-tt-dau i { transform: translateY(-2px) rotate(135deg); }
+.fb-tt-than { display: none; max-height: 46dvh; padding: 14px 16px 18px; overflow-y: auto; overscroll-behavior: contain; background: var(--nen); font-size: .95rem; line-height: 1.65; }
+.fb-tom-tat.mo .fb-tt-than { display: block; position: absolute; left: 0; right: 0; bottom: 100%; box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); }
+.fb-tt-than h4 { margin-bottom: 4px; color: var(--do); font-size: 1.02rem; }
+.fb-tt-than p + h4 { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--vien); }
+
+/* Máy tính: khung nằm dọc bên phải, sách thu lại nhường chỗ */
+@media (min-width: 1024px) and (pointer: fine) {
+  .fb-tom-tat { position: absolute; right: 20px; bottom: 66px; width: 240px; border-radius: 14px; overflow: hidden; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); }
+  .fb-tom-tat.mo { top: 66px; width: 320px; display: flex; flex-direction: column; }
+  .fb-tom-tat.mo .fb-tt-than { position: static; flex: 1; max-height: none; box-shadow: none; padding: 16px 18px; }
+  .fb-tt-dau { padding: 12px 18px; }
+  .fb.co-tom-tat .fb-than { padding-right: 396px; }
+  .fb.co-tom-tat .fb-san { width: min(94vw - 452px, (100vh - 150px) * 1.41); }
+  .fb.co-tom-tat .fb-mui.phai { right: 348px; }
+}
+@media (min-width: 1024px) and (pointer: fine) { .fb.co-tom-tat .fb-than.phong-to .fb-san { width: min(160vw, (100vh - 150px) * 2.2); } }

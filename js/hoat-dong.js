@@ -120,8 +120,8 @@
         ${khungAnh}
         <div class="hd-chu">
           <p class="hd-meta">${moi ? '<span class="hd-moi">Mới</span>' : ""}<span class="hd-nhan">${esc(nhan(b))}</span><time>${esc(ngayDep(b.ngay))}</time>${nutRieng(b, anTab)}</p>
-          <h3 class="hd-ten"><a href="${esc(b.link)}" data-mo-hd="${esc(b.id)}"${anTab}>${esc(b.tieuDe)}</a></h3>
-          <p class="hd-trich">${esc(t.chu)}${t.cat ? "…" : ""} <span class="hd-xem-them">Xem thêm</span></p>
+          <h3 class="hd-ten"><a href="${esc(b.link)}" data-mo-hd="${esc(b.id)}"${anTab} lang="vi">${esc(b.tieuDe)}</a></h3>
+          <p class="hd-trich"><span lang="vi">${esc(t.chu)}${t.cat ? "…" : ""}</span> <span class="hd-xem-them">Xem thêm</span></p>
         </div>
       </article>`;
   }
@@ -207,8 +207,8 @@
     const moiHon = ds[i - 1], cuHon = ds[i + 1];
     phanChu.innerHTML = `
       <p class="hd-meta"><span class="hd-nhan">${esc(nhan(b))}</span><time>${esc(ngayDep(b.ngay))}</time></p>
-      <h2 id="hd-xem-ten">${esc(b.tieuDe)}</h2>
-      <div class="hd-noi-dung">${doanVan(b).map((d) => `<p>${coLink(d)}</p>`).join("")}</div>
+      <h2 id="hd-xem-ten" lang="vi">${esc(b.tieuDe)}</h2>
+      <div class="hd-noi-dung" lang="vi">${doanVan(b).map((d) => `<p>${coLink(d)}</p>`).join("")}</div>
       <div class="hd-hang-nut">
         ${nutRieng(b)}
         <a class="nut nut-vien" href="${esc(b.link)}" target="_blank" rel="noopener">Mở bài trên Facebook ↗</a>

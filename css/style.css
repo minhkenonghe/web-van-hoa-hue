@@ -1006,3 +1006,24 @@ html.dang-xem-nk { overflow: hidden; }
   .phan { padding: 52px 0; }
   .chan-trang .khung { grid-template-columns: 1fr 1fr; }
 }
+
+/* ----- Nút đổi ngôn ngữ VI | EN trên thanh menu (js/ngon-ngu.js) ----- */
+.doi-nn { display: inline-flex; align-self: center; margin-left: 8px; padding: 3px; border: 1px solid var(--vien); border-radius: 999px; background: var(--nen-phu); }
+.doi-nn button { min-width: 34px; padding: 3px 8px; border-radius: 999px; color: var(--chu-nhat); font-size: .78rem; font-weight: 700; line-height: 1.6; }
+.doi-nn button:hover { color: var(--do); }
+html[lang="vi"] [data-doi-nn="vi"], html[lang="en"] [data-doi-nn="en"] { background: var(--nen); color: var(--do); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+@media (min-width: 861px) and (max-width: 1000px) { /* màn hẹp vừa: thu nhỏ khoảng cách cho thanh menu đủ chỗ */
+  .thanh-tren .khung { gap: 12px; }
+  .menu { gap: 0; }
+  .menu a { padding: 8px; font-size: .88rem; }
+  .doi-nn { margin-left: 4px; }
+  .nut-booklet { padding: 10px 14px; font-size: .88rem; }
+}
+@media (max-width: 860px) { /* điện thoại: nằm cuối menu ba gạch */
+  .doi-nn { align-self: flex-start; margin: 8px 0 0 12px; }
+  .doi-nn button { min-width: 52px; padding: 6px 12px; font-size: .88rem; }
+}
+
+/* ----- Chân trang: hotline và Messenger dưới tên dự án ----- */
+.ct-lien-he { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }
+.ct-lien-he a { color: #fff; font-weight: 600; }

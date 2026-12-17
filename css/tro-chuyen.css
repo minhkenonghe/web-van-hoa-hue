@@ -1,0 +1,71 @@
+/* ===== Khung chat hỏi đáp (js/tro-chuyen.js), có trên mọi trang. Class bắt đầu bằng "tc-" ===== */
+.tc-nut {
+  position: fixed; right: 20px; bottom: 20px; z-index: 45; display: grid; place-items: center;
+  width: 56px; height: 56px; border-radius: 50%; background: var(--do); color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28), 0 0 0 3px #fff; transition: transform .2s, background .2s, opacity .2s;
+}
+.tc-nut:hover { background: var(--do-dam); transform: scale(1.06); }
+.tc-nut:focus-visible { outline: 3px solid var(--do); outline-offset: 5px; }
+.tc-nut svg { width: 27px; height: 27px; }
+
+.tc-khung {
+  position: fixed; right: 20px; bottom: 88px; z-index: 60; display: flex; flex-direction: column;
+  width: 370px; height: min(560px, calc(100dvh - 120px)); overflow: hidden;
+  background: var(--nen); border: 1px solid var(--vien); border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .28);
+  opacity: 0; transform: translateY(14px) scale(.98); transform-origin: 100% 100%; transition: opacity .2s, transform .2s;
+}
+.tc-khung[hidden] { display: none; }
+.tc-khung.mo { opacity: 1; transform: none; }
+
+.tc-dau { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; background: var(--do); color: #fff; }
+.tc-dau img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
+.tc-dau div { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
+.tc-dau b { font-size: .98rem; }
+.tc-dau small { font-size: .76rem; opacity: .85; }
+.tc-dong { width: 38px; height: 38px; border-radius: 50%; font-size: 1.5rem; line-height: 1; color: #fff; }
+.tc-dong:hover { background: rgba(255, 255, 255, .2); }
+
+.tc-dong-tin { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow-y: auto; overscroll-behavior: contain; background: var(--nen-phu); }
+.tc-tin { max-width: 88%; padding: 10px 13px; border-radius: 16px; font-size: .92rem; line-height: 1.55; overflow-wrap: anywhere; animation: tc-hien .22s ease-out; }
+.tc-tin.may { align-self: flex-start; background: var(--nen); border: 1px solid var(--vien); border-bottom-left-radius: 5px; }
+.tc-tin.nguoi { align-self: flex-end; background: var(--do); color: #fff; border-bottom-right-radius: 5px; }
+@keyframes tc-hien { from { opacity: 0; transform: translateY(8px); } }
+
+.tc-hang { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.tc-di, .tc-goi-y { padding: 7px 12px; border-radius: 999px; font-size: .84rem; font-weight: 600; line-height: 1.4; text-align: left; transition: background .15s, color .15s; }
+.tc-di { background: var(--do); color: #fff; }
+.tc-di:hover { background: var(--do-dam); }
+.tc-goi-y { border: 1.5px solid rgba(192, 9, 15, .45); color: var(--do); background: var(--nen); }
+.tc-goi-y:hover { background: var(--do-nhat); }
+.tc-hoi-them { margin-top: 10px; color: var(--chu-nhat); font-size: .84rem; }
+
+.tc-go { flex: none; display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--vien); }
+.tc-go input { flex: 1; min-width: 0; padding: 10px 14px; border: 1.5px solid var(--vien); border-radius: 999px; font: 400 16px var(--font-chu); color: var(--chu); background: var(--nen); } /* 16px: iPhone không tự phóng to khi gõ */
+.tc-go input:focus { outline: none; border-color: var(--do); }
+.tc-go button { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--do); color: #fff; }
+.tc-go button:hover { background: var(--do-dam); }
+.tc-go button svg { width: 19px; height: 19px; margin-left: 2px; }
+.tc-lien-he { flex: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 2px 18px; padding: 0 12px calc(10px + env(safe-area-inset-bottom)); font-size: .8rem; font-weight: 600; color: var(--do); }
+.tc-lien-he a:hover { text-decoration: underline; }
+
+/* Trang Bài tập đang làm bài: nhấc nút lên trên thanh nộp bài */
+body.bt-dang-lam .tc-nut { bottom: 80px; }
+body.bt-dang-lam .tc-khung { bottom: 148px; height: min(560px, calc(100dvh - 180px)); }
+/* Trang Bản đồ: chừa góc phải cho nút phóng to và định vị */
+body.trang-ban-do .tc-nut { right: 72px; bottom: 26px; }
+body.trang-ban-do .tc-khung { right: 72px; bottom: 94px; }
+
+@media (max-width: 860px) {
+  body.trang-ban-do:has(.bd-the.mo) .tc-nut { opacity: 0; pointer-events: none; } /* thẻ địa danh đang mở ở dưới màn hình */
+}
+@media (max-width: 600px) { /* điện thoại: khung chat chiếm gần hết màn hình */
+  .tc-nut { right: 14px; bottom: 14px; width: 52px; height: 52px; }
+  .tc-khung, body.bt-dang-lam .tc-khung, body.trang-ban-do .tc-khung {
+    left: 0; right: 0; bottom: 0; width: auto; height: min(86dvh, 640px); border-radius: 20px 20px 0 0; border-width: 1px 0 0; transform: translateY(40px);
+  }
+  .tc-khung.mo { transform: none !important; }
+  html.dang-chat .tc-nut { opacity: 0; pointer-events: none; }
+  body.bt-dang-lam .tc-nut { display: none; } /* đang làm bài: nút che mất đáp án, quay ra danh sách đề thì hiện lại */
+}
+@media (prefers-reduced-motion: reduce) { .tc-khung, .tc-nut { transition: none; } .tc-tin { animation: none; } }
+@media print { .tc-nut, .tc-khung { display: none; } }
