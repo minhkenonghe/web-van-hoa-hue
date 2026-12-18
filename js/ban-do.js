@@ -5,6 +5,7 @@
    - "Xem 360°" → cảnh 360° nhúng từ Google Maps. Một nơi có thể có nhiều cảnh, bấm ‹ › để chuyển.
      Nơi chưa có 360° mà có ảnh tư liệu thì nút thành "Xem ảnh tư liệu".
    - "Ảnh xưa và nay": 2 ảnh cùng góc chồng lên nhau, kéo vạch giữa để so (mục xuaNay trong data/dia-danh.js).
+     Nơi nào có thì cờ mang nhãn vàng "Xưa nay", đầu thẻ có ảnh xem trước, thanh lọc có nút "Xưa và nay".
    - Nút định vị → chấm xanh chỗ mình đứng, báo địa danh gần nhất.
    - Con lăn chuột, touchpad: phóng to trôi mượt (xem cuonMuot bên dưới).
    Mở thẳng một địa danh: ban-do.html#lang-minh-mang · mở luôn cảnh 360°: ban-do.html#xem-360-lang-minh-mang
@@ -74,7 +75,7 @@
   const coDo = DIA_DANH.map((d) => {
     const canh = dsCanh(d);
     return {
-      ...d, loai: "do", canh, co360: canh.some((x) => x.loai === "360"),
+      ...d, loai: "do", canh, co360: canh.some((x) => x.loai === "360"), coXua: canh.some((x) => x.loai === "xua"),
       nk: NHAT_KY.filter((b) => b.maDiaDanh && b.maDiaDanh === d.id)
     };
   });
@@ -371,6 +372,7 @@
           <svg class="bd-ghim" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 50S3.5 33 3.5 20a16.5 16.5 0 0 1 33 0C36.5 33 20 50 20 50z"/></svg>
           <span class="bd-co-icon">${c.loai === "tim" ? ICON.nk : ICON.dd}</span>
           ${c.co360 ? '<span class="bd-co-360">360°</span>' : ""}
+          ${c.coXua ? '<span class="bd-co-xua">Xưa nay</span>' : ""}
           ${so ? `<span class="bd-co-nk">${so}</span>` : ""}
           <span class="bd-co-ten">${esc(c.ten)}</span>
         </div>`
@@ -391,7 +393,8 @@
   function omCo(ds, bay) {
     if (!ds.length) { map.setView(TAM_HUE, 13); return; }
     const vung = L.latLngBounds(ds.map((c) => c.toaDo));
-    const tuyChon = { paddingTopLeft: [60, 120], paddingBottomRight: [60, 50], maxZoom: 15 }; // trên chừa chỗ thanh lọc + chiều cao cờ
+    // Trên chừa chỗ thanh lọc + chiều cao cờ; điện thoại chừa thêm vì nút Vệ tinh | Bản đồ nằm dưới thanh lọc
+    const tuyChon = { paddingTopLeft: [60, window.innerWidth <= 860 ? 168 : 120], paddingBottomRight: [60, 50], maxZoom: 15 };
     if (bay) map.flyToBounds(vung, { ...tuyChon, duration: 0.8 });
     else map.fitBounds(vung, tuyChon);
   }
@@ -403,14 +406,14 @@
   /* ---------- Thanh lọc ---------- */
   const thanhLoc = document.getElementById("bd-loc");
   // Quân bỏ 3 mục Lịch sử, Văn hóa, Địa lý ngày 17/12/2026: chỉ còn địa danh trong bài học và nhật ký
-  const dsLoc = [["tat", "Tất cả"], ["dd", "Địa danh"], ["nk", "Nhật ký"]];
+  const dsLoc = [["tat", "Tất cả"], ["dd", "Địa danh"], ["xua", "Xưa và nay"], ["nk", "Nhật ký"]];
   thanhLoc.innerHTML = dsLoc.map(([ma, ten]) =>
-    `<button type="button" data-loc="${ma}" aria-pressed="${ma === "tat"}">${ICON[ma]}${ten}</button>`).join("");
+    `<button type="button" data-loc="${ma}" aria-pressed="${ma === "tat"}">${ma === "xua" ? ICON_XUA : ICON[ma]}${ten}</button>`).join("");
 
   function locCo(ma) {
     const hien = [];
     tatCaCo.forEach((c) => {
-      const ok = ma === "tat" || (ma === "nk" ? c.nk.length > 0 : c.loai === "do");
+      const ok = ma === "tat" || (ma === "nk" ? c.nk.length > 0 : ma === "xua" ? !!c.coXua : c.loai === "do");
       if (ok) { c.marker.addTo(map); hien.push(c); } else c.marker.remove();
     });
     thanhLoc.querySelectorAll("[data-loc]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.loc === ma)));
@@ -462,7 +465,7 @@
   // Nút xem cảnh: có 360° thì "Xem 360°", chỉ có ảnh thì "Xem ảnh tư liệu"; có video, ảnh xưa thì thêm nút
   function nutXem(c) {
     const loc = (k) => c.canh.filter((x) => kieuCanh(x) === k);
-    const hinh = loc(""), video = loc("video"), xua = loc("xua");
+    const hinh = loc(""), video = loc("video"); // ảnh xưa và nay có ảnh xem trước riêng ở đầu thẻ (xemTruocXua)
     let html = "";
     if (hinh.length) {
       // Có thêm nút video thì 2 nút đứng cạnh nhau, nhãn phải ngắn cho khỏi xuống dòng
@@ -475,10 +478,22 @@
     if (video.length) {
       html += `<button type="button" class="nut ${hinh.length ? "nut-vien" : "nut-chinh"}" data-bd-xem="${esc(c.id)}" data-bd-kieu="video">${ICON_VIDEO}Xem video${video.length > 1 ? ` <small>(${video.length})</small>` : ""}</button>`;
     }
-    if (xua.length) {
-      html += `<button type="button" class="nut ${hinh.length ? "nut-vien" : "nut-chinh"}" data-bd-xem="${esc(c.id)}" data-bd-kieu="xua">${ICON_XUA}Ảnh xưa và nay</button>`;
-    }
     return html;
+  }
+
+  // Ảnh xem trước "xưa và nay" ở đầu thẻ: vạch tự chạy qua lại cho thấy ngay là so được 2 thời. Bấm vào thì mở lớn.
+  function xemTruocXua(c) {
+    const ds = c.canh.filter((x) => x.loai === "xua");
+    if (!ds.length) return "";
+    const x = ds[0];
+    return `<button type="button" class="bd-xt" data-bd-xem="${esc(c.id)}" data-bd-kieu="xua" aria-label="Mở ảnh xưa và nay">
+        <span class="bd-xt-anh">
+          <img src="${esc(x.nay.src)}" alt="" loading="lazy"><img class="xua" src="${esc(x.xua.src)}" alt="" loading="lazy">
+          <i class="bd-xt-vach" aria-hidden="true"></i>
+          <span class="bd-ss-nhan xua">Xưa</span><span class="bd-ss-nhan nay">Nay</span>
+        </span>
+        <span class="bd-xt-chu">${ICON_XUA}<b>Ảnh xưa và nay</b><small>${ds.length > 1 ? `${ds.length} cặp ảnh` : "Bấm để so"} →</small></span>
+      </button>`;
   }
 
   function noiDungThe(c) {
@@ -496,6 +511,7 @@
       <h2 id="bd-the-ten">${esc(c.ten)}</h2>
       ${c.chuDe ? `<p class="bd-chu-de">${esc(c.chuDe)}</p>` : ""}
       ${c.diaChi ? `<p class="bd-dia-chi">${ICON.tat}<span>${esc(c.diaChi)}</span></p>` : ""}
+      ${xemTruocXua(c)}
       ${trangSach(c)}
       <div class="bd-hang-nut">
         ${nutXem(c)}
@@ -577,8 +593,9 @@
           <div class="bd-ss">
             <img class="bd-ss-nay" alt="" draggable="false">
             <img class="bd-ss-xua" alt="" draggable="false">
-            <span class="bd-ss-nhan xua"></span><span class="bd-ss-nhan nay"></span>
+            <button type="button" class="bd-ss-nhan xua" title="Xem trọn ảnh xưa"></button><button type="button" class="bd-ss-nhan nay" title="Xem trọn ảnh nay"></button>
             <span class="bd-ss-vach" aria-hidden="true"><i>‹ ›</i></span>
+            <span class="bd-ss-goi-y" aria-hidden="true">‹ Kéo qua lại để so ›</span>
             <input type="range" min="0" max="100" step="1" aria-label="Kéo để so ảnh xưa và ảnh nay">
           </div>
           <figcaption><b></b><span></span></figcaption>
@@ -626,9 +643,13 @@
       const r = o.getBoundingClientRect();
       datVach((e.clientX - r.left) / r.width * 100);
     };
+    // Bấm nhãn Xưa hoặc Nay: vạch trượt hết sang một bên để xem trọn ảnh đó
+    o.querySelector(".bd-ss-nhan.xua").addEventListener("click", () => { datVach(100, true); o.classList.add("da-keo"); });
+    o.querySelector(".bd-ss-nhan.nay").addEventListener("click", () => { datVach(0, true); o.classList.add("da-keo"); });
     o.addEventListener("pointerdown", (e) => {
-      if (e.button) return;
+      if (e.button || e.target.closest(".bd-ss-nhan")) return;
       o.setPointerCapture(e.pointerId);
+      o.classList.add("da-keo");   // đã biết kéo rồi thì cất dòng nhắc
       theoTay(e);
     });
     o.addEventListener("pointermove", (e) => { if (o.hasPointerCapture(e.pointerId)) theoTay(e); });
@@ -677,11 +698,12 @@
       [["xua", canh.xua], ["nay", canh.nay]].forEach(([k, a]) => {
         q(".bd-ss-" + k).src = a.src;
         q(".bd-ss-" + k).alt = `${canh.ten}, ${a.nam}`;
-        q(".bd-ss-nhan." + k).textContent = a.nam;
+        q(".bd-ss-nhan." + k).textContent = (k === "xua" ? "Xưa" : "Nay") + " · " + a.nam;
       });
       q("figcaption b").textContent = canh.ten;
       q("figcaption span").textContent = canh.nguon;
       phan.phu.textContent = "Kéo vạch giữa ảnh để so xưa và nay";
+      o.classList.remove("da-keo");
       // Mở ra thấy ảnh xưa trước, rồi vạch trôi về giữa cho người xem biết là kéo được
       datVach(100);
       requestAnimationFrame(() => requestAnimationFrame(() => datVach(50, true)));

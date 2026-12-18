@@ -1007,22 +1007,40 @@ html.dang-xem-nk { overflow: hidden; }
   .chan-trang .khung { grid-template-columns: 1fr 1fr; }
 }
 
-/* ----- Nút đổi ngôn ngữ VI | EN trên thanh menu (js/ngon-ngu.js) ----- */
-.doi-nn { display: inline-flex; align-self: center; margin-left: 8px; padding: 3px; border: 1px solid var(--vien); border-radius: 999px; background: var(--nen-phu); }
-.doi-nn button { min-width: 34px; padding: 3px 8px; border-radius: 999px; color: var(--chu-nhat); font-size: .78rem; font-weight: 700; line-height: 1.6; }
+/* ----- Nút đổi ngôn ngữ VI | EN, luôn nằm trên thanh trên cùng (js/ngon-ngu.js) ----- */
+.doi-nn {
+  display: inline-flex; align-items: center; flex-shrink: 0; gap: 2px; padding: 3px 3px 3px 9px;
+  border: 1.5px solid var(--vien); border-radius: 999px; background: var(--nen);
+}
+.doi-nn-hinh { width: 17px; height: 17px; margin-right: 3px; color: var(--do); flex: none; }
+.doi-nn button { min-width: 38px; padding: 5px 9px; border-radius: 999px; color: var(--chu-nhat); font-size: .8rem; font-weight: 700; line-height: 1.3; transition: background .15s, color .15s; }
 .doi-nn button:hover { color: var(--do); }
-html[lang="vi"] [data-doi-nn="vi"], html[lang="en"] [data-doi-nn="en"] { background: var(--nen); color: var(--do); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+html[lang="vi"] [data-doi-nn="vi"], html[lang="en"] [data-doi-nn="en"] { background: var(--do); color: #fff; }
+.doi-nn button:focus-visible { outline: 2px solid var(--do); outline-offset: 2px; }
 @media (min-width: 861px) and (max-width: 1000px) { /* màn hẹp vừa: thu nhỏ khoảng cách cho thanh menu đủ chỗ */
   .thanh-tren .khung { gap: 12px; }
   .menu { gap: 0; }
   .menu a { padding: 8px; font-size: .88rem; }
-  .doi-nn { margin-left: 4px; }
   .nut-booklet { padding: 10px 14px; font-size: .88rem; }
 }
-@media (max-width: 860px) { /* điện thoại: nằm cuối menu ba gạch */
-  .doi-nn { align-self: flex-start; margin: 8px 0 0 12px; }
-  .doi-nn button { min-width: 52px; padding: 6px 12px; font-size: .88rem; }
+@media (max-width: 860px) { /* điện thoại, máy tính bảng: nút ngôn ngữ đứng ngay trên thanh, cạnh nút Đọc booklet */
+  .doi-nn { margin-left: auto; }
+  .thanh-tren .nut-booklet { margin-left: 0; }
 }
+@media (max-width: 480px) { /* điện thoại: thu gọn để logo, ngôn ngữ, Đọc booklet, menu vừa 1 hàng */
+  .thanh-tren .khung { gap: 6px; }
+  .thanh-tren .logo { font-size: .84rem; gap: 6px; }
+  .doi-nn { padding: 2px; border-width: 1px; }
+  .doi-nn-hinh { display: none; }
+  .doi-nn button { min-width: 0; padding: 4px 7px; font-size: .72rem; }
+  .thanh-tren .nut-booklet { padding: 7px 9px; font-size: .74rem; }
+  .thanh-tren .nut-booklet svg { display: none; }
+  .nut-menu { width: 32px; }
+}
+@media (max-width: 400px) { /* máy hẹp: tên xuống 2 dòng "Mình Kể / Nớ Nghe" cho đủ chỗ nút ngôn ngữ */
+  .thanh-tren .logo { max-width: 100px; white-space: normal; line-height: 1.12; font-size: .82rem; }
+}
+@media (max-width: 340px) { .thanh-tren .logo { font-size: 0; gap: 0; } } /* máy rất hẹp: chỉ giữ hình logo */
 
 /* ----- Chân trang: hotline và Messenger dưới tên dự án ----- */
 .ct-lien-he { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }

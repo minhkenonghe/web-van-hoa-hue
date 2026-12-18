@@ -31,6 +31,10 @@
   });
 
   document.documentElement.lang = ma;
+  // Báo cho trình đọc màn hình biết nút nào đang chọn
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-doi-nn]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.doiNn === ma)));
+  });
   if (ma === "vi") return;
 
   let TU_DIEN = {}, MAU = [];
