@@ -160,3 +160,40 @@
 .da-nop .bt-y.bo-trong .bt-y-chu::after, .da-nop .bt-cau.bo-trong legend::after { content: "(chưa làm)"; color: var(--chu-nhat); font-weight: 600; font-size: .85em; }
 
 html[lang="en"] .da-nop .bt-y.bo-trong .bt-y-chu::after, html[lang="en"] .da-nop .bt-cau.bo-trong legend::after { content: "(not answered)"; }
+
+/* ----- Lưu bài (ghi tên hoặc biệt danh) và mục "Bài đã lưu" ----- */
+.bt-luu-form { margin-top: 16px; padding: 16px; background: var(--nen); border-radius: 14px; }
+.bt-luu-form label { display: block; margin-bottom: 8px; font-weight: 700; }
+.bt-luu-hang { display: flex; gap: 10px; }
+.bt-luu-hang input {
+  flex: 1; min-width: 0; padding: 10px 16px; border: 1.5px solid var(--vien); border-radius: 999px;
+  font: 400 16px var(--font-chu); color: var(--chu); background: var(--nen);
+}
+.bt-luu-hang input:focus { outline: none; border-color: var(--do); }
+.bt-luu-hang input.bt-loi { border-color: var(--do); background: var(--do-nhat); }
+.bt-luu-hang .nut { flex: none; padding: 10px 22px; }
+.bt-luu-ghi { margin-top: 8px; color: var(--chu-nhat); font-size: .82rem; }
+.bt-da-luu { margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: var(--dung-nhat); color: var(--dung); font-weight: 600; font-size: .9rem; }
+.bt-da-luu.loi { background: var(--nen); color: var(--do); }
+
+.bt-luu { padding: 28px 0 0; }
+.bt-xem-het { margin-top: 12px; color: var(--do); font-size: .88rem; font-weight: 700; text-decoration: underline; }
+.bt-luu .khung { max-width: 980px; }
+.bt-luu h2 { font-size: 1.35rem; font-weight: 800; }
+.bt-luu-ds { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.bt-luu-ds li {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  background: var(--nen); border: 1px solid var(--vien); border-radius: 16px; box-shadow: var(--bong);
+}
+.bt-luu-chu { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: .85rem; color: var(--chu-nhat); }
+.bt-luu-chu b { color: var(--chu); font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-luu-diem { color: var(--do); font-weight: 700; }
+.bt-luu-nut { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.bt-luu-nut .nut { justify-content: center; padding: 7px 16px; font-size: .85rem; }
+.bt-xoa { padding: 4px; color: var(--chu-nhat); font-size: .8rem; text-decoration: underline; }
+.bt-xoa:hover { color: var(--do); }
+@media (max-width: 860px) { .bt-luu-ds { grid-template-columns: 1fr; } .bt-luu .khung { max-width: 560px; } }
+@media (max-width: 600px) {
+  .bt-luu-hang { flex-direction: column; }
+  .bt-luu-hang .nut { justify-content: center; }
+}

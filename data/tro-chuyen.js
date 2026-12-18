@@ -144,10 +144,11 @@ window.TRO_CHUYEN = {
       dap: { vi: "Bấm “Nộp bài” là web chấm liền: số câu trắc nghiệm đúng, số ý đúng của từng câu đúng sai. Câu nào sai sẽ ghi trang booklet để bạn đọc lại.",
              en: "Press “Submit” and it is marked at once: how many multiple-choice answers and true/false statements you got right, and which booklet page to read again." },
       nut: [["Mở trang Bài tập", "Open the quizzes", "bai-tap.html"]] },
-    { id: "luu-ket-qua", hoi: { vi: "Web có lưu kết quả bài tập không?", en: "Does the site save my results?" },
+    { id: "luu-ket-qua", hoi: { vi: "Lưu kết quả bài tập thế nào?", en: "How do I save my quiz results?" },
       tu: "luu diem|co luu diem|luu ket qua|luu bai|luu bai tap|lich su lam bai|xem lai bai da lam|dang nhap|tai khoan|dang ky tai khoan|mat khau|login|log in|sign in|account|save my results|register",
-      dap: { vi: "Web chưa có đăng nhập nên chưa lưu kết quả. Muốn giữ lại, bạn chụp màn hình khung kết quả sau khi nộp bài nhé.",
-             en: "There are no accounts yet, so results are not saved. Take a screenshot of the result box if you want to keep it." } },
+      dap: { vi: "Có, không cần đăng nhập. Nộp bài xong, bạn ghi tên hoặc biệt danh rồi bấm “Lưu bài”. Bài lưu nằm ở mục “Bài đã lưu” trên trang Bài tập, chỉ có trên máy bạn đang dùng.",
+             en: "Yes, no sign-in needed. After you submit, enter a name or nickname and tap “Save”. Your results appear under “Saved results” on the Quizzes page, on this device only." },
+      nut: [["Mở trang Bài tập", "Open the quizzes", "bai-tap.html"]] },
 
     /* ---------- Về dự án ---------- */
     { id: "web-gi", hoi: { vi: "Web này là gì?", en: "What is this website?" },

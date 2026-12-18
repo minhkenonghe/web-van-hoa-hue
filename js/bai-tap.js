@@ -1,4 +1,7 @@
-/* Trang Bài tập: chọn đề → làm bài → nộp bài → xem kết quả
+/* Trang Bài tập: chọn đề → làm bài → nộp bài → xem kết quả → lưu bài (ghi tên hoặc biệt danh)
+   - Bài lưu nằm trong bộ nhớ trình duyệt của máy đang dùng (localStorage), không gửi đi đâu,
+     không cần đăng nhập. Đổi máy, xóa dữ liệu trình duyệt hoặc dùng tab ẩn danh thì không còn.
+   - Màn chọn đề có mục "Bài đã lưu": xem lại (mở đề, điền sẵn lựa chọn, chấm lại) hoặc xóa.
    - Câu hỏi ở data/bai-tap.js (window.BAI_TAP), tên cuốn sách lấy từ js/books.js.
    - Mở thẳng một đề: bai-tap.html#vhls-1 (cũng dùng để quay lại danh sách bằng nút Back).
 */
@@ -17,6 +20,16 @@
   const oDem = $("[data-bt-dem]");
   let de = null;        // đề đang làm
   let daNop = false;
+  let ketQua = null;    // kết quả vừa chấm, để lưu
+  let choXem = null;    // bài đã lưu đang chờ mở lại
+
+  /* ---------- Lưu bài trên máy này ---------- */
+  const KHOA_LUU = "mknn-bai-da-luu", KHOA_TEN = "mknn-biet-danh", TOI_DA = 60;
+  const docLuu = () => { try { return JSON.parse(localStorage.getItem(KHOA_LUU)) || []; } catch (e) { return []; } };
+  const ghiLuu = (ds) => { try { localStorage.setItem(KHOA_LUU, JSON.stringify(ds.slice(0, TOI_DA))); return true; } catch (e) { return false; } };
+  const tenCu = () => { try { return localStorage.getItem(KHOA_TEN) || ""; } catch (e) { return ""; } };
+  const hai = (n) => String(n).padStart(2, "0");
+  const ngayGio = (t) => { const d = new Date(t); return `${hai(d.getDate())}/${hai(d.getMonth() + 1)}/${d.getFullYear()} ${hai(d.getHours())}:${hai(d.getMinutes())}`; };
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
@@ -98,11 +111,17 @@
   }
 
   /* ---------- Nộp bài, chấm điểm ---------- */
-  function nopBai() {
+  // daLuu: đang mở lại một bài đã lưu thì không hỏi, không hiện ô lưu nữa
+  function nopBai(daLuu) {
     if (daNop) return;
     const d = dem();
-    if (d.conThieu && !confirm(dich(`Bạn còn ${d.conThieu} chỗ chưa làm. Vẫn nộp bài?`))) return;
+    if (!daLuu && d.conThieu && !confirm(dich(`Bạn còn ${d.conThieu} chỗ chưa làm. Vẫn nộp bài?`))) return;
     daNop = true;
+    // Ghi lại các lựa chọn trước khi khóa form, để lưu bài
+    const chon = {
+      tn: de.tracNghiem.map((c, i) => { const x = form.querySelector(`[name="tn-${i}"]:checked`); return x ? +x.value : -1; }),
+      ds: de.dungSai.map((c, i) => c.y.map((y, k) => { const x = form.querySelector(`[name="ds-${i}-${k}"]:checked`); return x ? x.value : ""; }))
+    };
 
     let dungTN = 0;
     de.tracNghiem.forEach((c, i) => {
@@ -139,6 +158,17 @@
     form.classList.add("da-nop");
     thanhNop.hidden = true;
 
+    ketQua = { de: de.id, tn: dungTN, tongTN: de.tracNghiem.length, ds: dungDS.map((r) => r.dung), tongDS: dungDS.map((r) => r.tong), chon };
+    const oLuu = daLuu
+      ? `<p class="bt-da-luu">Bài đã lưu của <b lang="vi">${esc(daLuu.ten)}</b>, ${esc(ngayGio(daLuu.luc))}</p>`
+      : `<form class="bt-luu-form" data-bt-luu-form>
+          <label for="bt-ten">Lưu kết quả trên máy này</label>
+          <div class="bt-luu-hang">
+            <input id="bt-ten" type="text" maxlength="30" autocomplete="nickname" placeholder="Tên hoặc biệt danh" value="${esc(tenCu())}">
+            <button type="submit" class="nut nut-chinh">Lưu bài</button>
+          </div>
+          <p class="bt-luu-ghi">Không cần đăng nhập. Kết quả chỉ nằm trên máy này, không gửi đi đâu.</p>
+        </form>`;
     hopKetQua.innerHTML = `
       <h2>Kết quả</h2>
       <div class="bt-kq-luoi">
@@ -146,14 +176,82 @@
         ${dungDS.map((r, i) => `<div class="bt-kq-o"><b>${r.dung}/${r.tong}</b><span>ý đúng ở câu đúng sai ${i + 1}</span></div>`).join("")}
       </div>
       <p class="bt-kq-ghi">Đáp án đúng tô xanh, câu chọn sai tô đỏ.</p>
+      ${oLuu}
       <div class="bt-kq-nut">
         <button type="button" class="nut nut-chinh" data-bt-lai>Làm lại</button>
         <a class="nut nut-vien" href="#">Chọn đề khác</a>
       </div>`;
     hopKetQua.hidden = false;
     hopKetQua.querySelector("[data-bt-lai]").addEventListener("click", lamLai);
-    hopKetQua.scrollIntoView({ behavior: "smooth", block: "start" });
+    const fLuu = hopKetQua.querySelector("[data-bt-luu-form]");
+    if (fLuu) fLuu.addEventListener("submit", luuBai);
+    hopKetQua.scrollIntoView({ behavior: daLuu ? "auto" : "smooth", block: "start" });
   }
+
+  function luuBai(e) {
+    e.preventDefault();
+    const f = e.currentTarget, o = f.querySelector("input");
+    const ten = o.value.replace(/\s+/g, " ").trim();
+    if (!ten) { o.focus(); o.classList.add("bt-loi"); o.placeholder = dich("Ghi tên hoặc biệt danh trước đã"); return; }
+    const ds = docLuu();
+    ds.unshift({ ...ketQua, ten, luc: Date.now() });
+    const ok = ghiLuu(ds);
+    try { localStorage.setItem(KHOA_TEN, ten); } catch (loi) { /* không nhớ tên được thì thôi */ }
+    f.outerHTML = ok
+      ? `<p class="bt-da-luu">✓ Đã lưu cho <b lang="vi">${esc(ten)}</b>. Xem lại ở mục “Bài đã lưu” trên trang Bài tập.</p>`
+      : `<p class="bt-da-luu loi">Máy này không cho lưu (có thể đang dùng tab ẩn danh).</p>`;
+  }
+
+  /* Mục "Bài đã lưu" ở màn chọn đề */
+  let moHet = false; // đang hiện hết danh sách hay chỉ 4 bài mới nhất
+  function veBaiDaLuu() {
+    const hop = $("[data-bt-luu]");
+    const tatCa = docLuu().filter((b) => DS_DE.some((d) => d.id === b.de));
+    const ds = moHet ? tatCa : tatCa.slice(0, 4);
+    hop.hidden = !ds.length;
+    if (!ds.length) { hop.innerHTML = ""; return; }
+    hop.innerHTML = `<div class="khung">
+        <h2>Bài đã lưu</h2>
+        <p class="bt-luu-ghi">Lưu trên máy này. Xóa dữ liệu trình duyệt hoặc đổi máy thì không còn.</p>
+        <ul class="bt-luu-ds">${ds.map((b) => {
+          const d = DS_DE.find((x) => x.id === b.de), s = BOOKS[d.sach] || {};
+          const dungDS = b.ds.reduce((t, x) => t + x, 0), tongDS = b.tongDS.reduce((t, x) => t + x, 0);
+          return `<li>
+            <div class="bt-luu-chu">
+              <b lang="vi">${esc(b.ten)}</b>
+              <span><span>Đề ${d.so}</span> · <span>${esc(s.cuon || "")}</span> · <time>${esc(ngayGio(b.luc))}</time></span>
+              <span class="bt-luu-diem"><span>Trắc nghiệm ${b.tn}/${b.tongTN}</span> · <span>Đúng sai ${dungDS}/${tongDS} ý</span></span>
+            </div>
+            <div class="bt-luu-nut">
+              <button type="button" class="nut nut-vien" data-bt-xem="${b.luc}">Xem lại</button>
+              <button type="button" class="bt-xoa" data-bt-xoa="${b.luc}" aria-label="Xóa bài này">Xóa</button>
+            </div>
+          </li>`;
+        }).join("")}</ul>
+        ${tatCa.length > ds.length ? `<button type="button" class="bt-xem-het" data-bt-het>Xem tất cả bài đã lưu (${tatCa.length})</button>` : ""}
+      </div>`;
+  }
+
+  // Mở lại bài đã lưu: mở đúng đề, điền lại lựa chọn rồi chấm như lúc nộp
+  function moBaiDaLuu(b) {
+    const f = form;
+    b.chon.tn.forEach((v, i) => { const x = f.querySelector(`[name="tn-${i}"][value="${v}"]`); if (x) x.checked = true; });
+    b.chon.ds.forEach((hang, i) => hang.forEach((v, k) => { const x = v && f.querySelector(`[name="ds-${i}-${k}"][value="${v}"]`); if (x) x.checked = true; }));
+    capNhatDem();
+    nopBai(b);
+  }
+
+  $("[data-bt-luu]").addEventListener("click", (e) => {
+    const xem = e.target.closest("[data-bt-xem]"), xoa = e.target.closest("[data-bt-xoa]");
+    if (e.target.closest("[data-bt-het]")) { moHet = true; veBaiDaLuu(); return; }
+    if (xem) {
+      choXem = docLuu().find((b) => String(b.luc) === xem.dataset.btXem) || null;
+      if (choXem) location.hash = "#" + choXem.de;
+    } else if (xoa && confirm(dich("Xóa bài đã lưu này?"))) {
+      ghiLuu(docLuu().filter((b) => String(b.luc) !== xoa.dataset.btXoa));
+      veBaiDaLuu();
+    }
+  });
 
   function lamLai() {
     moDe(de.id);
@@ -177,6 +275,7 @@
     manLam.hidden = false;
     document.body.classList.add("bt-dang-lam");
     window.scrollTo(0, 0);
+    if (choXem && choXem.de === id) { const b = choXem; choXem = null; moBaiDaLuu(b); }
   }
 
   function veManChon() {
@@ -185,6 +284,7 @@
     manChon.hidden = false;
     document.body.classList.remove("bt-dang-lam");
     document.title = "Bài tập – Mình Kể Nớ Nghe";
+    veBaiDaLuu();
     window.scrollTo(0, 0);
   }
 
@@ -195,7 +295,7 @@
   }
 
   form.addEventListener("change", capNhatDem);
-  $("[data-bt-nop]").addEventListener("click", nopBai);
+  $("[data-bt-nop]").addEventListener("click", () => nopBai());
   window.addEventListener("hashchange", theoDiaChi);
 
   veDanhSach();

@@ -280,6 +280,21 @@
     "câu trắc nghiệm đúng": "multiple-choice answers correct",
     "Đáp án đúng tô xanh, câu chọn sai tô đỏ.": "Correct answers are shown in green, wrong choices in red.",
     "Làm lại": "Try again",
+    "Lưu kết quả trên máy này": "Save your result on this device",
+    "Tên hoặc biệt danh": "Name or nickname",
+    "Lưu bài": "Save",
+    "Không cần đăng nhập. Kết quả chỉ nằm trên máy này, không gửi đi đâu.": "No sign-in needed. Your result stays on this device and is not sent anywhere.",
+    "Ghi tên hoặc biệt danh trước đã": "Enter a name or nickname first",
+    "Bài đã lưu": "Saved results",
+    "Lưu trên máy này. Xóa dữ liệu trình duyệt hoặc đổi máy thì không còn.": "Saved on this device only. They will be gone if you clear your browser data or switch devices.",
+    "Xem lại": "Review",
+    "Xóa": "Delete",
+    "Xóa bài này": "Delete this result",
+    "Xóa bài đã lưu này?": "Delete this saved result?",
+    "Bài đã lưu của": "Saved result of",
+    "✓ Đã lưu cho": "✓ Saved for",
+    ". Xem lại ở mục “Bài đã lưu” trên trang Bài tập.": ". You can find it under “Saved results” on the Quizzes page.",
+    "Máy này không cho lưu (có thể đang dùng tab ẩn danh).": "This device can't save results (you may be in a private window).",
 
     /* ---------- Trang đang xây dựng ---------- */
     "Khảo sát": "Survey",
@@ -351,6 +366,8 @@
     [/^ý đúng ở câu đúng sai (\d+)$/, "statements correct in True/False question $1"],
     [/^Xem lại booklet trang (\d+)$/, "Review page $1 of the booklet"],
     [/^Xem lại booklet trang (\d+) và (\d+)$/, "Review pages $1 and $2 of the booklet"],
+    [/^, (\d{2}\/\d{2}\/\d{4} \d{2}:\d{2})$/, ", $1"],
+    [/^Xem tất cả bài đã lưu \((\d+)\)$/, "Show all saved results ($1)"],
     [/^Bạn còn (\d+) chỗ chưa làm\. Vẫn nộp bài\?$/, "You still have $1 unanswered items. Submit anyway?"]
   ];
 
