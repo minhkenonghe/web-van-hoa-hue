@@ -211,7 +211,6 @@
       const nut = [["Đọc bài này", "Read this lesson", `booklet.html?sach=${idSach}&bai=${b.ma}`]];
       if (x.noi) nut.push(["Xem trên bản đồ", "See it on the map", `ban-do.html#${x.noi}`]);
       if (x.co360) nut.push(["Cảnh 360°", "360° view", `ban-do.html#xem-360-${x.noi}`]);
-      if (x.xuaNay) nut.push(["Ảnh xưa và nay", "Then and now", `ban-do.html#xem-xua-nay-${x.noi}`]);
       const soCuon = sach.cuon.replace(/\D/g, "");
       bai.push({
         id: b.ma, khoa: [...khoa(x.tu), chuan(b.ten)], nut,

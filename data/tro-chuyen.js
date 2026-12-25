@@ -10,7 +10,7 @@
    - nhe:  true cho câu xã giao (chào, cảm ơn), chỉ dùng khi không khớp chủ đề nào khác
 
    Phần bai ở cuối file là 16 bài học: hỏi tên người, địa danh, sự kiện thì chat trả lời và mở đúng bài.
-   noi là id cờ trên bản đồ (data/dia-danh.js), có thì hiện thêm nút xem trên bản đồ; co360, xuaNay thêm nút tương ứng. */
+   noi là id cờ trên bản đồ (data/dia-danh.js), có thì hiện thêm nút xem trên bản đồ; co360 thêm nút cảnh 360°. */
 
 window.TRO_CHUYEN = {
   chao: {
@@ -96,11 +96,6 @@ window.TRO_CHUYEN = {
       dap: { vi: "Cờ nào có nhãn “360°” thì bấm vào cờ rồi chọn “Xem 360°”. Kéo để nhìn quanh, gặp mũi tên dưới đất thì bấm để đi tới.",
              en: "Tap a flag marked “360°”, then “360° view”. Drag to look around; where there are arrows on the ground you can move forward." },
       nut: [["Thử lăng Minh Mạng", "Try Minh Mạng's tomb", "ban-do.html#xem-360-lang-minh-mang"]] },
-    { id: "xua-nay", hoi: { vi: "Ảnh Huế xưa và nay xem ở đâu?", en: "Where are the then-and-now photos?" },
-      tu: "xua va nay|anh xua|anh cu|hinh xua|hue xua|ngay xua|so sanh xua nay|then and now|old photos|old hue",
-      dap: { vi: "Trên bản đồ, bấm “Xưa và nay” ở hàng nút trên cùng, chọn một cờ có nhãn vàng rồi kéo vạch giữa ảnh để so. Hiện có cầu Trường Tiền và lăng Minh Mạng.",
-             en: "On the map, tap “Then and now” at the top, choose a flag with a yellow label and drag the line across the photo. Trường Tiền Bridge and Minh Mạng's tomb have them." },
-      nut: [["Cầu Trường Tiền", "Trường Tiền Bridge", "ban-do.html#xem-xua-nay-song-huong-cau-trang-tien"], ["Lăng Minh Mạng", "Minh Mạng's tomb", "ban-do.html#xem-xua-nay-lang-minh-mang"]] },
     { id: "dinh-vi", hoi: { vi: "Làm sao biết mình đang ở đâu trên bản đồ?", en: "Can the map show where I am?" },
       tu: "dinh vi|vi tri cua toi|toi dang o dau|minh dang o dau|gps|gan toi nhat|gan day|dia danh gan|duong di|chi duong|my location|where am i|near me|directions",
       dap: { vi: "Bấm nút tròn hình tâm ngắm ở góc phải bản đồ và cho phép web dùng vị trí. Bản đồ sẽ báo địa danh gần bạn nhất. Web chưa có chức năng chỉ đường.",
@@ -234,7 +229,7 @@ window.TRO_CHUYEN = {
       tu: "lang sinh|tranh lang sinh|tranh sinh|tranh dan gian|lai an|lang tranh|lang nghe|giay do|giay diep|hinh nhan the mang|sinh village|folk prints|prints",
       vi: "Tranh làng Sình có từ khoảng thế kỷ XVI–XVII, in trên giấy dó quét điệp rồi tô màu lấy từ cỏ cây. Tranh chủ yếu để cúng giải hạn, cúng xong thì hóa ngay.",
       en: "Sình folk paintings date back to the 16th–17th centuries. They are printed on dó paper coated with scallop-shell powder, painted with natural colors, and burned after being used in worship." },
-    "vh-03": { noi: "lang-minh-mang", co360: true, xuaNay: true, tenEn: "Emperor Minh Mạng",
+    "vh-03": { noi: "lang-minh-mang", co360: true, tenEn: "Emperor Minh Mạng",
       tu: "minh mang|vua minh mang|lang minh mang|hieu lang|vi nong ngam|minh mang tomb|lang tam|lang vua|tomb",
       vi: "Minh Mạng (1791–1841) là vị vua thứ hai triều Nguyễn và cũng mê thơ văn. Bài “Vị nông ngâm” của ông viết về nỗi vất vả của nhà nông.",
       en: "Minh Mạng (1791–1841) was the second Nguyễn emperor and also a poet. His poem “Vị nông ngâm” (A Song for Farmers) honors the hard work of farmers." },
@@ -246,7 +241,7 @@ window.TRO_CHUYEN = {
       tu: "song huong|huong giang|dong huong|ta trach|huu trach|bang lang|tam giang|pha tam giang|perfume river|river",
       vi: "Sông Hương bắt nguồn từ dãy Trường Sơn, hai nhánh Tả Trạch và Hữu Trạch gặp nhau ở ngã ba Bằng Lãng, chảy qua trung tâm Huế rồi đổ ra phá Tam Giang.",
       en: "The Perfume River rises in the Trường Sơn Mountains, winds through the heart of Huế and empties into Tam Giang Lagoon." },
-    "dl-02": { noi: "song-huong-cau-trang-tien", xuaNay: true, tenEn: "Trường Tiền Bridge",
+    "dl-02": { noi: "song-huong-cau-trang-tien", tenEn: "Trường Tiền Bridge",
       tu: "cau truong tien|truong tien|cau trang tien|trang tien|cau thanh thai|xuong duc tien|truong tien bridge|bridge",
       vi: "Cầu Trường Tiền dài 401,1 mét, có 6 nhịp dầm thép vành lược, năm 1899 mang tên cầu Thành Thái. Tên Trường Tiền có là vì gần chân cầu từng có xưởng đúc tiền.",
       en: "Trường Tiền Bridge is 401.1 meters long with six steel spans. Its original name, from 1899, was Thành Thái Bridge; its popular name comes from a royal mint that once stood nearby." },
